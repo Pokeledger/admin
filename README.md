@@ -11,6 +11,10 @@ localement, sans CDN ni validateur externe.
 - Synchronisation du catalogue, modes `full` et `incremental`.
 - Consultation par `runId`, actualisation toutes les 3 secondes tant que l’exécution
   est `queued` ou `running`, bilan et erreurs, arrêt sur `completed`/`partial`/`failed`.
+- Progression pendant l’import : extensions validées, cartes enregistrées et temps
+  écoulé. Les compteurs viennent du checkpoint de Core et avancent après chaque
+  extension enregistrée, pas à chaque carte téléchargée. Aucun pourcentage ni ETA
+  n’est inventé en l’absence de total attaché à l’exécution.
 - Documentation d’Auth et Core en lecture seule ; téléchargement OpenAPI protégé.
 - Déconnexion qui révoque la session dans Auth. Les pannes sont affichées sans faux succès.
 

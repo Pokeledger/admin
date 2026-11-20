@@ -6,11 +6,11 @@ Fournisseur Cardex : fixture HTTP locale contrôlée ; aucun appel à Cardex ré
 Mailpit : SMTP local, aucun courriel externe.
 
 Résultats des suites :
-- Admin : 29 tests HTTP Fastify, build TypeScript strict et image Docker réussis.
+- Admin : 33 tests HTTP Fastify, build TypeScript strict et image Docker réussis.
 - Auth : 313 tests unitaires et 106 tests PostgreSQL/SMTP réussis ; build et lint réussis.
 - Core : 904 tests unitaires et 455 tests HTTP/PostgreSQL réussis ; build et lint réussis.
-- catalog-sync : 97 tests réussis, PostgreSQL/Redis compris ; build et lint réussis.
-Total : 1 904 tests réussis ; aucun test ignoré dans ces exécutions finales.
+- catalog-sync : 98 tests réussis, PostgreSQL/Redis compris ; build et lint réussis.
+Total : 1 909 tests réussis ; aucun test ignoré dans ces exécutions finales.
 Audit npm du dépôt Admin : 0 vulnérabilité.
 Compose de la stack validé ; migrations Auth/catalogue/Core appliquées avec leurs rôles réels.
 
@@ -51,3 +51,16 @@ Limites :
   enrichissement et la génération CI inter-dépôts restent à faire.
 - L’Admin dépend du changement Core GET /admin/session, encore local.
 - Cette validation n’achève pas les revues et la CI distante exigées par l’équipe.
+
+
+Suivi de progression (P2A26E1-206) :
+- Compteurs d’extensions et cartes validées calculés depuis le checkpoint existant
+  de l’API Core, actualisation toutes les 3 secondes et temps écoulé depuis started_at.
+- Affichage vérifié pendant le vrai import Cardex : 23 extensions et 2 235 cartes
+  lors de la capture ; les valeurs continuent à progresser sans redémarrer le worker.
+- Date du job en cours récupérée depuis processedOn dans Redis, jamais estimée.
+- Correction worker préparée séparément : startRun renseigne started_at aussi si
+  Core a précréé la ligne queued ; la première date est conservée lors d’une reprise.
+  Test PostgreSQL ajouté et réussi. Correctif non activé sur le worker en cours pour
+  préserver cet import ; à déployer une fois celui-ci terminé.
+- 4 nouveaux tests Admin pour les compteurs/durées et 1 test PostgreSQL worker.

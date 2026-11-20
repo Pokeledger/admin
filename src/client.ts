@@ -1,4 +1,5 @@
 import { getCsrfToken } from './csrf.ts';
+import { committedProgress, elapsedTime } from './progress.ts';
 declare global { interface Window { SwaggerUIBundle?: (options: Record<string, unknown>) => unknown } }
 export {};
 const docs = document.querySelector<HTMLElement>('#swagger-ui');
@@ -43,9 +44,23 @@ async function follow(runId: string, currentGeneration: number) {
     text(result, 'p', states[String(run.status)] ?? `État inconnu : ${String(run.status)}`, `run-status ${['completed', 'partial', 'failed'].includes(String(run.status)) ? String(run.status) : ''}`);
     text(result, 'h3', `Exécution ${runId}`);
     text(result, 'p', `Mode : ${run.mode === 'full' ? 'complète' : run.mode === 'incremental' ? 'incrémentale' : 'non disponible'}`, 'muted');
+    const progress = committedProgress(run.checkpoint);
+    const metrics = text(result, 'div', '', 'sync-metrics');
+    for (const [label, value] of [
+      ['Extensions validées', progress.sets.toLocaleString('fr-CA')],
+      ['Cartes enregistrées', progress.cards.toLocaleString('fr-CA')],
+      ['Temps écoulé', elapsedTime(run.started_at, run.finished_at)],
+    ]) {
+      const metric = text(metrics, 'div', '', 'sync-metric');
+      text(metric, 'span', label);
+      text(metric, 'strong', value);
+    }
+    if (['queued', 'running'].includes(String(run.status))) text(result, 'p', 'Les compteurs progressent après chaque extension terminée.', 'muted');
     const times = text(result, 'dl', '', 'run-times');
     for (const [label, value] of [['Créée', run.created_at], ['Démarrée', run.started_at], ['Terminée', run.finished_at]]) { text(times, 'dt', label); text(times, 'dd', date(value)); }
-    text(result, 'h3', 'Bilan'); text(result, 'pre', JSON.stringify(run.counters ?? {}, null, 2));
+    if (['queued', 'running'].includes(String(run.status))) {
+      text(result, 'p', 'Le bilan détaillé sera disponible à la fin de la synchronisation.', 'muted');
+    } else { text(result, 'h3', 'Bilan'); text(result, 'pre', JSON.stringify(run.counters ?? {}, null, 2)); }
     if (run.error) { text(result, 'h3', 'Erreurs'); text(result, 'pre', JSON.stringify(run.error, null, 2), 'notice error'); }
     if (['queued', 'running'].includes(String(run.status))) {
       text(result, 'p', 'Actualisation automatique toutes les 3 secondes.', 'muted');
