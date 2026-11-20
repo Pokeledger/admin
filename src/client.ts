@@ -1,6 +1,6 @@
+import { getCsrfToken } from './csrf.ts';
 declare global { interface Window { SwaggerUIBundle?: (options: Record<string, unknown>) => unknown } }
 export {};
-const csrf = document.querySelector<HTMLMetaElement>('meta[name="csrf-token"]')!.content;
 const docs = document.querySelector<HTMLElement>('#swagger-ui');
 if (docs) {
   window.addEventListener('load', () => window.SwaggerUIBundle?.({
@@ -11,8 +11,9 @@ if (docs) {
 }
 async function api(path: string, body?: unknown): Promise<Record<string, unknown>> {
   let response: Response;
+  const csrf = body ? await getCsrfToken() : undefined;
   try {
-    response = await fetch(path, { method: body ? 'POST' : 'GET', credentials: 'same-origin', redirect: 'error', headers: body ? { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf } : {}, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(15_000) });
+    response = await fetch(path, { method: body ? 'POST' : 'GET', credentials: 'same-origin', redirect: 'error', headers: body ? { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-Token': csrf! } : {}, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(15_000) });
   } catch { throw new Error('Connexion impossible. Vérifiez le réseau puis réessayez.'); }
   if (response.status === 401 || response.status === 403) { location.assign('/login'); throw new Error('Votre session est terminée.'); }
   const result = await response.json();
@@ -84,3 +85,16 @@ trackForm?.addEventListener('submit', event => {
   track(runId);
 });
 window.addEventListener('pagehide', () => { generation++; clearInterval(sessionTimer); if (timer) clearTimeout(timer); });
+
+const logoutForm = document.querySelector<HTMLFormElement>('form[action="/logout"]');
+logoutForm?.addEventListener('submit', async event => {
+  event.preventDefault();
+  const button = logoutForm.querySelector<HTMLButtonElement>('button')!;
+  button.disabled = true;
+  let message = logoutForm.querySelector<HTMLElement>('[role="alert"]');
+  if (!message) { message = document.createElement('p'); message.setAttribute('role', 'alert'); logoutForm.append(message); }
+  message.textContent = '';
+  try { await api('/logout', {}); location.assign('/login'); }
+  catch (error) { message.textContent = error instanceof Error ? error.message : 'Déconnexion impossible. Réessayez.'; }
+  finally { button.disabled = false; }
+});

@@ -53,7 +53,7 @@ export async function createApp(config: PortalConfig) {
     if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method) && request.headers.origin !== origin) {
       return reply.code(403).send({ message: 'Origine de la demande refusée.' });
     }
-    if (['/login', '/style.css', '/health/live'].includes(path)) return;
+    if (['/login', '/login.js', '/csrf', '/style.css', '/health/live'].includes(path)) return;
     if (!session?.token) {
       clear(reply);
       return path.startsWith('/api/') || path.startsWith('/openapi/') || path.startsWith('/assets/')
@@ -85,6 +85,12 @@ export async function createApp(config: PortalConfig) {
   });
   app.get('/health/live', async () => ({ status: 'ok' }));
   app.get('/style.css', async (_request, reply) => reply.type('text/css').send(await readFile(join(root, 'dist/style.css'))));
+  app.get('/login.js', async (_request, reply) => reply.type('application/javascript').send(await readFile(join(root, 'dist/login.js'))));
+  app.get('/csrf', async (request, reply) => {
+    const session = sessionFor(request);
+    if (!session) return reply.code(401).send({ message: messages[401] });
+    return { csrf: session.csrf };
+  });
   app.get('/login', async (request, reply) => {
     const existing = sessionFor(request);
     if (existing?.token) {
@@ -106,11 +112,15 @@ export async function createApp(config: PortalConfig) {
   }, async (request, reply) => {
     const { identifier, password } = request.body ?? {};
     const csrf = sessionFor(request).csrf;
-    if (typeof identifier !== 'string' || !identifier.trim() || identifier.length > 320 || typeof password !== 'string' || !password || password.length > 1024) return reply.code(400).type('text/html').send(login(csrf, 'Renseignez votre identifiant et votre mot de passe.'));
+    const json = request.headers.accept?.includes('application/json');
+    const refuse = (status: number, message: string) => json
+      ? reply.code(status).send({ message })
+      : reply.code(status).type('text/html').send(login(csrf, message));
+    if (typeof identifier !== 'string' || !identifier.trim() || identifier.length > 320 || typeof password !== 'string' || !password || password.length > 1024) return refuse(400, 'Renseignez votre identifiant et votre mot de passe.');
     let result: Awaited<ReturnType<ApiClient['login']>>;
     try { result = await config.api.login(identifier, password); }
     catch (error) {
-      if (error instanceof UpstreamError && [400, 401, 429].includes(error.status)) return reply.code(error.status).type('text/html').send(login(csrf, error.status === 429 ? messages[429] : 'Identifiant ou mot de passe incorrect.'));
+      if (error instanceof UpstreamError && [400, 401, 429].includes(error.status)) return refuse(error.status, error.status === 429 ? messages[429] : 'Identifiant ou mot de passe incorrect.');
       throw error;
     }
     if (!result || typeof result.token !== 'string' || !/^[\x21-\x7e]{1,512}$/.test(result.token)) throw new UpstreamError(502);
@@ -120,19 +130,19 @@ export async function createApp(config: PortalConfig) {
       if (current.role !== 'admin') throw new UpstreamError(403);
     } catch (error) {
       try { await config.api.logout(result.token); } catch { /* échec explicite, aucune session portail ouverte */ }
-      if (error instanceof UpstreamError && [401, 403].includes(error.status)) return reply.code(403).type('text/html').send(login(csrf, messages[403]));
+      if (error instanceof UpstreamError && [401, 403].includes(error.status)) return refuse(403, messages[403]);
       throw error;
     }
     const expiresAt = Date.parse(result.expiresAt);
     if (!Number.isFinite(expiresAt) || expiresAt <= Date.now() || typeof result.user?.username !== 'string') throw new UpstreamError(502);
     setCookie(reply, { token: result.token, username: result.user.username, csrf: newCsrf(), expiresAt });
-    return reply.redirect('/', 303);
+    return json ? reply.send({ redirect: '/' }) : reply.redirect('/', 303);
   });
   app.post('/logout', async (request, reply) => {
     try { await config.api.logout(sessionFor(request).token!); }
     catch (error) { if (!(error instanceof UpstreamError && error.status === 401)) throw error; }
     clear(reply);
-    return reply.redirect('/login', 303);
+    return request.headers.accept?.includes('application/json') ? reply.send({ redirect: '/login' }) : reply.redirect('/login', 303);
   });
   app.get('/', async (request, reply) => { const s = sessionFor(request); return reply.type('text/html').send(dashboard(s.csrf, s.username!)); });
   app.get('/api/session', async (request) => ({ username: sessionFor(request).username }));

@@ -44,7 +44,12 @@ Auth n’est jamais prolongée. Les pages ouvertes vérifient aussi la session a
 au plus toutes les 30 secondes ; les requêtes serveur la revérifient systématiquement.
 
 Origin exact et CSRF par session sont exigés sur toutes les mutations, connexion et
-déconnexion comprises. Seuls `/login`, `/style.css` et `/health/live` sont publics.
+déconnexion comprises. `/login`, son script `/login.js`, `/style.css` et `/health/live`
+sont publics. `GET /csrf` exige un cookie de session valide (y compris la session
+préconnexion), ne crée aucun cookie et renvoie seulement son nonce, sans token Auth.
+Le client récupère ce nonce immédiatement avant chaque mutation, pour éviter un
+formulaire périmé après un renouvellement de cookie ; les erreurs de connexion
+s’affichent dans le formulaire. Aucune autorisation CORS n’est accordée.
 Les pages, les assets JavaScript/Swagger et les JSON OpenAPI sont refusés sans admin.
 Aucun proxy générique vers les API ; Swagger ne peut pas exécuter d’opérations.
 La promotion admin reste manuelle en SQL, avec suppression des sessions selon le contrat Auth.
@@ -76,7 +81,9 @@ explicitement les deux options HTTP local. Le service tourne sans privilèges (u
 Le changement associé à `pokeledger-infra` ajoute `admin` au compose, le dépôt à
 `repos.txt`, le profil à `start-all.sh`, les variables et la génération locale de la clé.
 Le service consomme Auth et Core par le réseau Docker. Déployer le changement Core
-avant d’activer le portail ; jusqu’à publication de ce dépôt, son clone infra reste vide.
+avant d’activer le portail. Pendant la revue, sélectionner la branche
+`P2A26E1-206-admin-site` dans `repos.txt` pour les dépôts Admin et Core ;
+`develop` d’Admin ne contient que l’initialisation tant que la PR n’est pas fusionnée.
 
 ## Documentation OpenAPI
 
@@ -122,6 +129,6 @@ jamais copiée dans l’image Docker et n’est jamais utilisée par `npm start`
 Implémentation publiée sur la branche de travail `P2A26E1-206-admin-site` après
 validation locale. La branche `develop` contient seulement l’initialisation du dépôt ;
 les fonctionnalités attendent la revue de l’équipe. Le ticket reste en cours :
-validation visuelle complète, contrats OpenAPI détaillés, CI distante et revues
+contrats OpenAPI détaillés, CI distante et revues
 restent à terminer. Les changements Core/Infra associés doivent être livrés
 séparément. Aucune mise à jour du ticket Jira n’est effectuée par cette publication.

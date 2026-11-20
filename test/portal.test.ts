@@ -112,3 +112,47 @@ test('visiting login while authenticated preserves the Auth session', async t =>
   const f = await fixture(); t.after(() => f.app.close()); const auth = await f.authenticate();
   const res = await f.app.inject({ url: '/login', cookies: { pl_admin: auth.cookie } }); assert.equal(res.statusCode, 302); assert.equal(res.headers.location, '/'); assert.equal(res.headers['set-cookie'], undefined);
 });
+test('CSRF endpoint requires a valid cookie and never creates or replaces one', async t => {
+  const f = await fixture(); t.after(() => f.app.close());
+  const anonymous = await f.app.inject('/csrf'); assert.equal(anonymous.statusCode, 401); assert.equal(anonymous.headers['set-cookie'], undefined);
+  const page = await f.app.inject('/login');
+  const result = await f.app.inject({ url: '/csrf', cookies: { pl_admin: page.cookies[0].value } });
+  assert.equal(result.statusCode, 200); assert.match(result.json().csrf, /^[a-f0-9]{64}$/);
+  assert.equal(result.headers['cache-control'], 'no-store'); assert.equal(result.headers['set-cookie'], undefined); assert.ok(!result.body.includes(f.token));
+});
+test('stale HTML nonce is refused; current cookie nonce lets AJAX login succeed', async t => {
+  const f = await fixture(); t.after(() => f.app.close());
+  const oldPage = await f.app.inject('/login'); const staleCsrf = /name="csrf" value="([^"]+)"/.exec(oldPage.body)![1];
+  // Un second chargement anonyme remplace le cookie, mais le formulaire affiché est ancien.
+  const newPage = await f.app.inject('/login'); const cookies = { pl_admin: newPage.cookies[0].value };
+  const headers = { origin, accept: 'application/json' };
+  const stale = await f.app.inject({ method: 'POST', url: '/login', cookies, headers, payload: { csrf: staleCsrf, identifier: 'Logan', password: 'test-only-password' } });
+  assert.equal(stale.statusCode, 403);
+  const current = await f.app.inject({ url: '/csrf', cookies });
+  const res = await f.app.inject({ method: 'POST', url: '/login', cookies, headers: { ...headers, 'x-csrf-token': current.json().csrf }, payload: { identifier: 'Logan', password: 'test-only-password' } });
+  assert.equal(res.statusCode, 200); assert.deepEqual(res.json(), { redirect: '/' }); assert.ok(res.cookies.some(cookie => cookie.name === 'pl_admin'));
+});
+test('nonce from another cookie is rejected even with the AJAX header', async t => {
+  const f = await fixture(); t.after(() => f.app.close());
+  const first = await f.app.inject('/login'); const second = await f.app.inject('/login');
+  const csrf = (await f.app.inject({ url: '/csrf', cookies: { pl_admin: first.cookies[0].value } })).json().csrf;
+  const res = await f.app.inject({ method: 'POST', url: '/login', cookies: { pl_admin: second.cookies[0].value }, headers: { origin, accept: 'application/json', 'x-csrf-token': csrf }, payload: { identifier: 'Logan', password: 'test-only-password' } }); assert.equal(res.statusCode, 403);
+});
+test('AJAX login explicitly rejects a user and revokes its Auth session', async t => {
+  const f = await fixture(); t.after(() => f.app.close()); f.state.role = 'user';
+  const page = await f.app.inject('/login'); const cookies = { pl_admin: page.cookies[0].value };
+  const csrf = (await f.app.inject({ url: '/csrf', cookies })).json().csrf;
+  const res = await f.app.inject({ method: 'POST', url: '/login', cookies, headers: { origin, accept: 'application/json', 'x-csrf-token': csrf }, payload: { identifier: 'Logan', password: 'test-only-password' } });
+  assert.equal(res.statusCode, 403); assert.equal(res.json().message, 'Accès réservé aux administrateurs.'); assert.deepEqual(f.state.logouts, [f.token]);
+});
+test('AJAX logout revokes Auth and returns a navigation response', async t => {
+  const f = await fixture(); t.after(() => f.app.close()); const auth = await f.authenticate();
+  const cookies = { pl_admin: auth.cookie }; const csrf = (await f.app.inject({ url: '/csrf', cookies })).json().csrf;
+  const res = await f.app.inject({ method: 'POST', url: '/logout', cookies, headers: { origin, accept: 'application/json', 'x-csrf-token': csrf }, payload: {} });
+  assert.equal(res.statusCode, 200); assert.deepEqual(res.json(), { redirect: '/login' }); assert.deepEqual(f.state.logouts, [f.token]);
+});
+test('public login script has no credentials; foreign preflight has no CORS grant', async t => {
+  const f = await fixture(); t.after(() => f.app.close());
+  const script = await f.app.inject('/login.js'); assert.equal(script.statusCode, 200); assert.ok(!script.body.includes(f.token));
+  const preflight = await f.app.inject({ method: 'OPTIONS', url: '/login', headers: { origin: 'https://evil.example', 'access-control-request-method': 'POST', 'access-control-request-headers': 'x-csrf-token' } }); assert.equal(preflight.headers['access-control-allow-origin'], undefined);
+});

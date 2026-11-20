@@ -6,11 +6,11 @@ Fournisseur Cardex : fixture HTTP locale contrôlée ; aucun appel à Cardex ré
 Mailpit : SMTP local, aucun courriel externe.
 
 Résultats des suites :
-- Admin : 23 tests HTTP Fastify, build TypeScript strict et image Docker réussis.
+- Admin : 29 tests HTTP Fastify, build TypeScript strict et image Docker réussis.
 - Auth : 313 tests unitaires et 106 tests PostgreSQL/SMTP réussis ; build et lint réussis.
 - Core : 904 tests unitaires et 455 tests HTTP/PostgreSQL réussis ; build et lint réussis.
 - catalog-sync : 97 tests réussis, PostgreSQL/Redis compris ; build et lint réussis.
-Total : 1 898 tests réussis ; aucun test ignoré dans ces exécutions finales.
+Total : 1 904 tests réussis ; aucun test ignoré dans ces exécutions finales.
 Audit npm du dépôt Admin : 0 vulnérabilité.
 Compose de la stack validé ; migrations Auth/catalogue/Core appliquées avec leurs rôles réels.
 
@@ -34,10 +34,18 @@ Correction détectée hors Admin : deux assertions dans test/login.e2e-spec.ts d
 n’attendaient pas username alors que leur propre SELECT le récupère depuis le contrat
 existant. Les attentes sont corrigées ; aucune logique Auth de production n’a été changée.
 
+Vérification complémentaire dans le navigateur après correction CSRF :
+- Diagnostic initial de masquage écarté : le serveur recevait un nonce complet.
+- Un second GET /login sans cookie créait une session différente, alors que le
+  formulaire affichait encore l’ancien nonce. Le client récupère désormais le
+  nonce du cookie courant via GET /csrf juste avant chaque mutation.
+- Connexion admin, synchronisation full terminée avec bilan réel du worker,
+  rendu Swagger Core, déconnexion et reconnexion vérifiés dans le navigateur.
+- Six nouveaux tests couvrent la désynchronisation, la liaison cookie/nonce,
+  les réponses JSON, les ressources de login et le refus CORS.
+- Origin, CSRF, validation admin par Core et cookies HttpOnly restent actifs.
+
 Limites :
-- Le navigateur intégré affiche le formulaire, mais remplace le nonce CSRF caché par
-  <redacted>. Le parcours visuel automatisé ne peut donc pas être confirmé. La connexion
-  et les actions ont été vérifiées par HTTP réel, sans désactiver de protection.
 - Pas de validation contre Cardex externe ou une infrastructure de production.
 - Les schémas OpenAPI métier non annotés restent explicitement ouverts ; leur
   enrichissement et la génération CI inter-dépôts restent à faire.
