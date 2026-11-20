@@ -1,0 +1,11 @@
+image: node:24-alpine
+pipelines:
+  default:
+    - step:
+        name: TypeScript, build et sécurité des accès
+        caches: [node]
+        script:
+          - npm ci --ignore-scripts
+          - npm run build
+          - npm test
+          - npm audit --omit=dev --audit-level=high

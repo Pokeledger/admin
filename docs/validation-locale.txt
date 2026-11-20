@@ -1,0 +1,45 @@
+Validation locale — P2A26E1-206 — 20 novembre 2026
+
+Stack Docker isolée pokeledger-206-local ; volumes et ports propres.
+Auth, Core, PostgreSQL 17, Redis et catalog-sync : vrais services construits depuis les clones.
+Fournisseur Cardex : fixture HTTP locale contrôlée ; aucun appel à Cardex réel.
+Mailpit : SMTP local, aucun courriel externe.
+
+Résultats des suites :
+- Admin : 23 tests HTTP Fastify, build TypeScript strict et image Docker réussis.
+- Auth : 313 tests unitaires et 106 tests PostgreSQL/SMTP réussis ; build et lint réussis.
+- Core : 904 tests unitaires et 455 tests HTTP/PostgreSQL réussis ; build et lint réussis.
+- catalog-sync : 97 tests réussis, PostgreSQL/Redis compris ; build et lint réussis.
+Total : 1 898 tests réussis ; aucun test ignoré dans ces exécutions finales.
+Audit npm du dépôt Admin : 0 vulnérabilité.
+Compose de la stack validé ; migrations Auth/catalogue/Core appliquées avec leurs rôles réels.
+
+71 contrôles HTTP d’intégration réels réussis :
+- Inscription de comptes QA, promotion SQL admin dans la seule base QA.
+- Connexion admin, refus user et révocation de sa session Auth.
+- Protection des pages, assets et spécifications OpenAPI.
+- Vérification du cookie HttpOnly, SameSite et no-store.
+- CSRF manquant et origine étrangère refusés.
+- Synchronisation full complète et écriture des cartes par le vrai worker.
+- Synchronisation incremental : extension inchangée ignorée.
+- Synchronisations partial et failed avec erreurs fournisseur contrôlées.
+- runId et bilan confirmés directement dans PostgreSQL.
+- Expiration, révocation et changement de rôle pris en compte immédiatement.
+- Logout confirmé dans Auth ; refus des ressources après déconnexion.
+- Panne Core : refus fermé, cookie conservé, reprise réussie.
+- Panne Auth au logout : erreur explicite, nouvelle tentative réussie après reprise.
+- Aucun mot de passe QA dans les logs du portail.
+
+Correction détectée hors Admin : deux assertions dans test/login.e2e-spec.ts d’Auth
+n’attendaient pas username alors que leur propre SELECT le récupère depuis le contrat
+existant. Les attentes sont corrigées ; aucune logique Auth de production n’a été changée.
+
+Limites :
+- Le navigateur intégré affiche le formulaire, mais remplace le nonce CSRF caché par
+  <redacted>. Le parcours visuel automatisé ne peut donc pas être confirmé. La connexion
+  et les actions ont été vérifiées par HTTP réel, sans désactiver de protection.
+- Pas de validation contre Cardex externe ou une infrastructure de production.
+- Les schémas OpenAPI métier non annotés restent explicitement ouverts ; leur
+  enrichissement et la génération CI inter-dépôts restent à faire.
+- L’Admin dépend du changement Core GET /admin/session, encore local.
+- Cette validation n’achève pas les revues et la CI distante exigées par l’équipe.
