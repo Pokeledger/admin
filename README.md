@@ -9,12 +9,19 @@ localement, sans CDN ni validateur externe.
 
 - Connexion avec les identifiants Auth existants ; le rôle admin est confirmé par Core.
 - Synchronisation du catalogue, modes `full` et `incremental`.
-- Consultation par `runId`, actualisation toutes les 3 secondes tant que l’exécution
+- Consultation par `runId`, actualisation chaque seconde tant que l’exécution
   est `queued` ou `running`, bilan et erreurs, arrêt sur `completed`/`partial`/`failed`.
+  En onglet masqué, la lecture passe à 5 secondes ; les requêtes ne se chevauchent pas.
+  L’identifiant suivi est retrouvé après rechargement, sans stocker de token.
 - Progression pendant l’import : extensions validées, cartes enregistrées et temps
   écoulé. Les compteurs viennent du checkpoint de Core et avancent après chaque
   extension enregistrée, pas à chaque carte téléchargée. Aucun pourcentage ni ETA
   n’est inventé en l’absence de total attaché à l’exécution.
+- Chronomètre indépendant au format `HH:MM:SS`, recalculé chaque seconde depuis
+  les dates du serveur, puis figé à la date de fin.
+- Galerie des extensions validées pour l’exécution suivie : recherche par nom ou
+  identifiant, cartes par pages de 24, recherche de cartes et fiche détaillée.
+  Seuls les identifiants présents dans le checkpoint apparaissent dans la galerie.
 - Documentation d’Auth et Core en lecture seule ; téléchargement OpenAPI protégé.
 - Déconnexion qui révoque la session dans Auth. Les pannes sont affichées sans faux succès.
 
@@ -37,8 +44,15 @@ Sans Auth/Core disponibles, le portail refuse l’accès ; il ne bascule jamais 
 ## Architecture et sécurité
 
 Navigateur → portail → **Auth et Core seulement**. Aucune connexion SQL, Redis,
-catalog-sync ou Cardex depuis ce dépôt. Core relit `auth.sessions` à chaque requête
+catalog-sync ou API Cardex depuis ce dépôt. Core relit `auth.sessions` à chaque requête
 protégée avec ses gardes existants ; le portail n’a aucun droit sur la base.
+
+Les lectures du catalogue utilisent uniquement les routes Core existantes `/sets`
+et `/catalog/cards`, via deux routes Admin protégées aux paramètres limités.
+Le navigateur affiche les illustrations publiques reçues de Core depuis
+`https://cdn.cardex-api.dev` exclusivement ; aucune clé Cardex n’est transmise.
+Les polices Manrope sont servies localement. Les couvertures se chargent à l’approche
+de la zone visible, avec au plus trois lectures de couvertures simultanées.
 
 Le token opaque Auth est conservé dans un cookie chiffré **AES-256-GCM**, `HttpOnly`,
 `SameSite=Strict`, `Secure` en HTTPS. Il n’est jamais disponible au JavaScript de
@@ -119,7 +133,8 @@ npm test        # scénarios HTTP via Fastify inject
 
 La pipeline Bitbucket exécute ces contrôles et un audit des dépendances de production.
 Les tests couvrent les refus anonymes/user, révocation, changement de rôle, expiration,
-cookie altéré, CSRF, Origin, synchronisation, codes 401/403/404/5xx et logout.
+cookie altéré, CSRF, Origin, synchronisation, codes 401/403/404/5xx et logout,
+ainsi que les paramètres du catalogue, les extensions validées et les illustrations autorisées.
 La suite du portail utilise des doubles d’API. Une validation complémentaire contre
 Auth/Core/PostgreSQL/Redis/catalog-sync réels a également réussi : 71 contrôles HTTP,
 avec Cardex remplacé par une fixture locale. Résultats et limites :

@@ -1,3 +1,4 @@
+import type { CatalogSet, CatalogPage } from './catalog.ts';
 export class UpstreamError extends Error {
   status: number;
   constructor(status: number) { super('Upstream request failed'); this.status = status; }
@@ -8,6 +9,8 @@ export interface ApiClient {
   logout(token: string): Promise<void>;
   startSync(token: string, mode: string): Promise<{ runId: string }>;
   getSync(token: string, runId: string): Promise<Record<string, unknown>>;
+  listSets(token: string): Promise<{ items: CatalogSet[] }>;
+  listCards(token: string, setId: string, page: number, pageSize: number, name?: string): Promise<CatalogPage>;
 }
 export function createApiClient(authBase: string, coreBase: string): ApiClient {
   for (const base of [authBase, coreBase]) {
@@ -33,5 +36,11 @@ export function createApiClient(authBase: string, coreBase: string): ApiClient {
     logout: token => call(authBase, '/auth/logout', token, {}),
     startSync: (token, mode) => call(coreBase, '/admin/catalog/sync', token, { mode }),
     getSync: (token, runId) => call(coreBase, `/admin/catalog/sync/${encodeURIComponent(runId)}`, token),
+    listSets: token => call(coreBase, '/sets', token),
+    listCards: (token, setId, page, pageSize, name) => {
+      const query = new URLSearchParams({ setId, page: String(page), pageSize: String(pageSize) });
+      if (name) query.set('name', name);
+      return call(coreBase, `/catalog/cards?${query}`, token);
+    },
   };
 }

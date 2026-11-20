@@ -9,9 +9,9 @@ test('live progress does not invent counts from malformed or absent data', () =>
   assert.deepEqual(committedProgress({ valid: 5, negative: -1, text: '20', missing: null, fraction: 1.5 }), { sets: 1, cards: 5 });
 });
 test('elapsed time uses the actual start and freezes when finished', () => {
-  assert.equal(elapsedTime('2026-11-20T16:52:36Z', null, Date.parse('2026-11-20T17:53:40Z')), '1 h 1 min');
-  assert.equal(elapsedTime('2026-11-20T16:52:36Z', '2026-11-20T16:54:40Z'), '2 min 4 s');
-  assert.equal(elapsedTime('2026-11-20T16:52:36Z', null, Date.parse('2026-11-20T16:52:42Z')), '6 s');
+  assert.equal(elapsedTime('2026-11-20T16:52:36Z', null, Date.parse('2026-11-20T17:53:40Z')), '01:01:04');
+  assert.equal(elapsedTime('2026-11-20T16:52:36Z', '2026-11-20T16:54:40Z'), '00:02:04');
+  assert.equal(elapsedTime('2026-11-20T16:52:36Z', null, Date.parse('2026-11-20T16:52:42Z')), '00:00:06');
 });
 test('missing, invalid or inconsistent dates remain explicitly unavailable', () => {
   assert.equal(elapsedTime(null, null), 'Non disponible');

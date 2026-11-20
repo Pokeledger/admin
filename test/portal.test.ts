@@ -14,6 +14,8 @@ async function fixture() {
   const api: ApiClient = {
     login: async () => ({ token, expiresAt: new Date(Date.now() + 3600_000).toISOString(), user: { username: 'Logan', role: state.role } }),
     session: async () => { state.calls++; if (state.outage) throw new UpstreamError(503); if (state.revoked) throw new UpstreamError(401); if (state.role !== 'admin') throw new UpstreamError(403); return { userId: 'test-user', role: state.role }; },
+    listSets: async () => ({ items: [{ id: 'base1', name: 'Base', printedTotal: 102, releaseDate: '1999-01-09', supported: true }] }),
+    listCards: async (_token, setId, page, pageSize) => ({ items: [], page, pageSize, total: setId === 'base1' ? 102 : 0 }),
     logout: async value => { if (state.logoutFailure) throw new UpstreamError(503); state.revoked = true; state.logouts.push(value); },
     startSync: async () => { if (state.syncError) throw new UpstreamError(state.syncError); return { runId: 'run-123' }; },
     getSync: async (_token, id) => { if (id !== 'run-123') throw new UpstreamError(404); return { id, mode: 'incremental', status: 'completed', counters: { cards: 23 }, error: null }; },
@@ -155,4 +157,19 @@ test('public login script has no credentials; foreign preflight has no CORS gran
   const f = await fixture(); t.after(() => f.app.close());
   const script = await f.app.inject('/login.js'); assert.equal(script.statusCode, 200); assert.ok(!script.body.includes(f.token));
   const preflight = await f.app.inject({ method: 'OPTIONS', url: '/login', headers: { origin: 'https://evil.example', 'access-control-request-method': 'POST', 'access-control-request-headers': 'x-csrf-token' } }); assert.equal(preflight.headers['access-control-allow-origin'], undefined);
+});
+for (const path of ['/api/catalog/sets', '/api/catalog/cards?setId=base1&page=1']) {
+  test(`catalogue requires admin session: ${path}`, async t => {
+    const f = await fixture(); t.after(() => f.app.close()); assert.equal((await f.app.inject(path)).statusCode, 401);
+    const auth = await f.authenticate(); f.state.role = 'user';
+    assert.equal((await f.app.inject({ url: path, cookies: { pl_admin: auth.cookie } })).statusCode, 403);
+  });
+}
+test('catalogue exposes fixed Core reads with validated filters and pagination', async t => {
+  const f = await fixture(); t.after(() => f.app.close()); const auth = await f.authenticate(); const cookies = { pl_admin: auth.cookie };
+  const sets = await f.app.inject({ url: '/api/catalog/sets', cookies }); assert.equal(sets.statusCode, 200); assert.equal(sets.json().items[0].name, 'Base');
+  const page = await f.app.inject({ url: '/api/catalog/cards?setId=base1&page=2&pageSize=24&name=Eevee', cookies }); assert.equal(page.statusCode, 200); assert.equal(page.json().page, 2);
+  for (const query of ['', '?setId=..', '?setId=base1&page=0', '?setId=base1&pageSize=101', '?setId=base1&token=secret', '?setId=base1&page=1&page=2', '?setId=base1&name=']) {
+    assert.equal((await f.app.inject({ url: '/api/catalog/cards' + query, cookies })).statusCode, 400, query);
+  }
 });

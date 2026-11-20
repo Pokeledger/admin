@@ -12,5 +12,5 @@ export function elapsedTime(start: unknown, end: unknown, now = Date.now()): str
   const seconds = Math.floor((to - from) / 1000);
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor(seconds % 3600 / 60);
-  return hours ? `${hours} h ${minutes} min` : minutes ? `${minutes} min ${seconds % 60} s` : `${seconds} s`;
+  return [hours, minutes, seconds % 60].map(value => String(value).padStart(2, '0')).join(':');
 }

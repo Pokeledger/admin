@@ -1,4 +1,5 @@
 import Fastify from 'fastify';
+import { validSetId } from './catalog.ts';
 import cookie from '@fastify/cookie';
 import rateLimit from '@fastify/rate-limit';
 import { readFile } from 'node:fs/promises';
@@ -14,6 +15,7 @@ import { login, dashboard, docs } from './views.ts';
 export interface PortalConfig { key: string; origin: string; secure: boolean; api: ApiClient }
 const root = fileURLToPath(new URL('../', import.meta.url));
 const swaggerRoot = dirname(createRequire(import.meta.url).resolve('swagger-ui-dist/package.json'));
+const fontRoot = dirname(createRequire(import.meta.url).resolve('@fontsource/manrope/package.json'));
 const COOKIE_NAME = 'pl_admin';
 const messages: Record<number, string> = {
   400: 'La demande est invalide.', 401: 'La session a expiré. Reconnectez-vous.',
@@ -41,13 +43,13 @@ export async function createApp(config: PortalConfig) {
   app.addHook('onRequest', async (request, reply) => {
     reply.headers({
       'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin',
-      'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+      'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.cardex-api.dev; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
       'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'X-Frame-Options': 'DENY',
     });
     if (config.secure) reply.header('Strict-Transport-Security', 'max-age=31536000');
     const path = request.url.split('?')[0];
     // Aucun token, mot de passe ou code CSRF n'est accepté dans une URL.
-    if (request.url.includes('?')) return reply.code(400).send({ message: messages[400] });
+    if (request.url.includes('?') && path !== '/api/catalog/cards') return reply.code(400).send({ message: messages[400] });
     const session = codec.open(request.cookies[COOKIE_NAME]);
     if (session) sessions.set(request, session);
     if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method) && request.headers.origin !== origin) {
@@ -152,6 +154,10 @@ export async function createApp(config: PortalConfig) {
   }
   const assets: Record<string, [string, string]> = {
     'client.js': [join(root, 'dist/client.js'), 'application/javascript'],
+    'manrope-400.woff2': [join(fontRoot, 'files/manrope-latin-400-normal.woff2'), 'font/woff2'],
+    'manrope-600.woff2': [join(fontRoot, 'files/manrope-latin-600-normal.woff2'), 'font/woff2'],
+    'manrope-700.woff2': [join(fontRoot, 'files/manrope-latin-700-normal.woff2'), 'font/woff2'],
+    'manrope-800.woff2': [join(fontRoot, 'files/manrope-latin-800-normal.woff2'), 'font/woff2'],
     'swagger-ui.css': [join(swaggerRoot, 'swagger-ui.css'), 'text/css'],
     'swagger-ui-bundle.js': [join(swaggerRoot, 'swagger-ui-bundle.js'), 'application/javascript'],
   };
@@ -159,6 +165,22 @@ export async function createApp(config: PortalConfig) {
     const asset = Object.hasOwn(assets, request.params.name) ? assets[request.params.name] : undefined;
     if (!asset) return reply.code(404).send({ message: 'Fichier introuvable.' });
     return reply.type(asset[1]).send(await readFile(asset[0]));
+  });
+  app.get('/api/catalog/sets', async request => config.api.listSets(sessionFor(request).token!));
+  app.get<{ Querystring: Record<string, unknown> }>('/api/catalog/cards', async (request, reply) => {
+    const query = request.query;
+    const permitted = ['setId', 'page', 'pageSize', 'name'];
+    const page = query.page === undefined ? 1 : Number(query.page);
+    const pageSize = query.pageSize === undefined ? 24 : Number(query.pageSize);
+    if (Object.keys(query).some(key => !permitted.includes(key)) || !validSetId(query.setId)
+      || (query.page !== undefined && (typeof query.page !== 'string' || !/^[1-9][0-9]*$/.test(query.page)))
+      || (query.pageSize !== undefined && (typeof query.pageSize !== 'string' || !/^[1-9][0-9]*$/.test(query.pageSize)))
+      || !Number.isSafeInteger(page) || page < 1 || page > 10000
+      || !Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > 100
+      || (query.name !== undefined && (typeof query.name !== 'string' || !query.name.trim() || query.name.length > 100))) {
+      return reply.code(400).send({ message: 'Les paramètres du catalogue sont invalides.' });
+    }
+    return config.api.listCards(sessionFor(request).token!, query.setId, page, pageSize, query.name as string | undefined);
   });
   app.post<{ Body: { mode?: string } }>('/api/sync', async (request, reply) => {
     const mode = request.body?.mode;

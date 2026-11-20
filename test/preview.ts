@@ -12,6 +12,8 @@ const app = await createApp({ key: previewKey, origin: 'http://localhost:3002', 
     return { token: 'synthetic-qa-token', expiresAt: new Date(Date.now() + 3600_000).toISOString(), user: { username: 'Compte de démonstration', role: 'admin' } };
   },
   session: async () => { if (!active) throw new UpstreamError(401); return { userId: 'synthetic-admin', role: 'admin' }; },
+  listSets: async () => ({ items: [] }),
+  listCards: async (_token, _setId, page, pageSize) => ({ items: [], page, pageSize, total: 0 }),
   logout: async () => { active = false; },
   startSync: async () => { reads = 0; return { runId: 'demo-20261120' }; },
   getSync: async (_token, id) => {
