@@ -3,6 +3,13 @@
 Toutes les modifications notables de PokeLedger Admin sont consignées ici.
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le projet suit le [versionnement sémantique](https://semver.org/lang/fr/).
 
+## [0.3.1] - 2026-11-25
+
+### Ajouté
+- Portail interne du ticket P2A26E1-206 (Node 24, Fastify, HTML rendu côté serveur) : connexion avec les comptes Auth, rôle admin confirmé par Core, lancement des synchronisations du catalogue (`full` et `incremental`) et suivi en direct (progression, chronomètre, bilan et erreurs), galerie des extensions validées avec recherche de cartes, documentation OpenAPI d'Auth et de Core en lecture seule.
+- Sécurité : session dans un cookie chiffré AES-256-GCM (`HttpOnly`, `SameSite=Strict`), protection CSRF et contrôle de l'origine sur chaque écriture, pages et OpenAPI refusés sans rôle admin, aucun accès direct à la base ni à Redis.
+- `Dockerfile` : le portail se lance avec le profil `admin` de Docker Compose du dépôt infra (`localhost:3002`, clé `ADMIN_SESSION_KEY`).
+
 ## [0.3.0] - 2026-11-25
 
 Première version du dépôt.
