@@ -1,0 +1,2829 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "PokeLedger Core",
+    "version": "0.1.0",
+    "description": "Inventaire des routes livrées, extrait des contrôleurs NestJS. Révision 7cafe462fef366382f15cd5273c78bdde5e37dda + modifications locales. Les schémas ouverts signalent les contrats à enrichir ; aucun schéma métier n’est inventé. Le portail ne permet pas d’exécuter les routes depuis Swagger."
+  },
+  "x-source-revision": "7cafe462fef366382f15cd5273c78bdde5e37dda",
+  "x-source-dirty": true,
+  "paths": {
+    "/": {
+      "get": {
+        "operationId": "AppController_getHello",
+        "tags": [
+          "Service"
+        ],
+        "summary": "GET /",
+        "description": "Route extraite de src/app.controller.ts:8. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/app.controller.ts:8",
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/health/live": {
+      "get": {
+        "operationId": "AppController_getLiveness",
+        "tags": [
+          "Service"
+        ],
+        "summary": "GET /health/live",
+        "description": "Route extraite de src/app.controller.ts:13. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/app.controller.ts:13",
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/binders": {
+      "get": {
+        "operationId": "BindersController_list",
+        "tags": [
+          "binders"
+        ],
+        "summary": "GET /binders",
+        "description": "Route extraite de src/binders/binders.controller.ts:43. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/binders/binders.controller.ts:43",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-pokeledger-binders-version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      },
+      "post": {
+        "operationId": "BindersController_create",
+        "tags": [
+          "binders"
+        ],
+        "summary": "POST /binders",
+        "description": "Route extraite de src/binders/binders.controller.ts:56. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/binders/binders.controller.ts:56",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Schéma détaillé non annoté dans le service. Voir x-source."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/binders/{binderId}": {
+      "get": {
+        "operationId": "BindersController_findById",
+        "tags": [
+          "binders"
+        ],
+        "summary": "GET /binders/{binderId}",
+        "description": "Route extraite de src/binders/binders.controller.ts:64. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/binders/binders.controller.ts:64",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "binderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-pokeledger-binders-version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      },
+      "put": {
+        "operationId": "BindersController_update",
+        "tags": [
+          "binders"
+        ],
+        "summary": "PUT /binders/{binderId}",
+        "description": "Route extraite de src/binders/binders.controller.ts:92. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/binders/binders.controller.ts:92",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "binderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Schéma détaillé non annoté dans le service. Voir x-source."
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "BindersController_remove",
+        "tags": [
+          "binders"
+        ],
+        "summary": "DELETE /binders/{binderId}",
+        "description": "Route extraite de src/binders/binders.controller.ts:101. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/binders/binders.controller.ts:101",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "binderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/binders/{binderId}/order": {
+      "put": {
+        "operationId": "BindersController_saveOrder",
+        "tags": [
+          "binders"
+        ],
+        "summary": "PUT /binders/{binderId}/order",
+        "description": "Route extraite de src/binders/binders.controller.ts:83. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/binders/binders.controller.ts:83",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "binderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Schéma détaillé non annoté dans le service. Voir x-source."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/binders/{binderId}/items": {
+      "get": {
+        "operationId": "BindersController_listItems",
+        "tags": [
+          "binders"
+        ],
+        "summary": "GET /binders/{binderId}/items",
+        "description": "Route extraite de src/binders/binders.controller.ts:109. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/binders/binders.controller.ts:109",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "binderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      },
+      "post": {
+        "operationId": "BindersController_linkItem",
+        "tags": [
+          "binders"
+        ],
+        "summary": "POST /binders/{binderId}/items",
+        "description": "Route extraite de src/binders/binders.controller.ts:117. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/binders/binders.controller.ts:117",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "binderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Schéma détaillé non annoté dans le service. Voir x-source."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/binders/{binderId}/items/{itemId}": {
+      "put": {
+        "operationId": "BindersController_moveItem",
+        "tags": [
+          "binders"
+        ],
+        "summary": "PUT /binders/{binderId}/items/{itemId}",
+        "description": "Route extraite de src/binders/binders.controller.ts:126. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/binders/binders.controller.ts:126",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "binderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Schéma détaillé non annoté dans le service. Voir x-source."
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "BindersController_unlinkItem",
+        "tags": [
+          "binders"
+        ],
+        "summary": "DELETE /binders/{binderId}/items/{itemId}",
+        "description": "Route extraite de src/binders/binders.controller.ts:141. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/binders/binders.controller.ts:141",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "binderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/catalog/cards": {
+      "get": {
+        "operationId": "CardsController_findAll",
+        "tags": [
+          "catalog"
+        ],
+        "summary": "GET /catalog/cards",
+        "description": "Route extraite de src/cards/cards.controller.ts:17. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/cards/cards.controller.ts:17",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/catalogue/cards": {
+      "get": {
+        "operationId": "CardsController_findAll",
+        "tags": [
+          "catalogue"
+        ],
+        "summary": "GET /catalogue/cards",
+        "description": "Route extraite de src/cards/cards.controller.ts:17. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/cards/cards.controller.ts:17",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/catalog/cards/match": {
+      "get": {
+        "operationId": "CardsController_match",
+        "tags": [
+          "catalog"
+        ],
+        "summary": "GET /catalog/cards/match",
+        "description": "Route extraite de src/cards/cards.controller.ts:25. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/cards/cards.controller.ts:25",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/catalogue/cards/match": {
+      "get": {
+        "operationId": "CardsController_match",
+        "tags": [
+          "catalogue"
+        ],
+        "summary": "GET /catalogue/cards/match",
+        "description": "Route extraite de src/cards/cards.controller.ts:25. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/cards/cards.controller.ts:25",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/catalog/cards/{id}": {
+      "get": {
+        "operationId": "CardsController_findById",
+        "tags": [
+          "catalog"
+        ],
+        "summary": "GET /catalog/cards/{id}",
+        "description": "Route extraite de src/cards/cards.controller.ts:36. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/cards/cards.controller.ts:36",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/catalogue/cards/{id}": {
+      "get": {
+        "operationId": "CardsController_findById",
+        "tags": [
+          "catalogue"
+        ],
+        "summary": "GET /catalogue/cards/{id}",
+        "description": "Route extraite de src/cards/cards.controller.ts:36. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/cards/cards.controller.ts:36",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/catalog/rarities": {
+      "get": {
+        "operationId": "RaritiesController_list",
+        "tags": [
+          "catalog"
+        ],
+        "summary": "GET /catalog/rarities",
+        "description": "Route extraite de src/cards/rarities.controller.ts:10. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/cards/rarities.controller.ts:10",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/sets": {
+      "get": {
+        "operationId": "SetsController_findAll",
+        "tags": [
+          "sets"
+        ],
+        "summary": "GET /sets",
+        "description": "Route extraite de src/cards/sets.controller.ts:11. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/cards/sets.controller.ts:11",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/catalog/verify": {
+      "post": {
+        "operationId": "CatalogVerifyController_verify",
+        "tags": [
+          "catalog"
+        ],
+        "summary": "POST /catalog/verify",
+        "description": "Route extraite de src/catalog/catalog-sync.controller.ts:76. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/catalog/catalog-sync.controller.ts:76",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Schéma détaillé non annoté dans le service. Voir x-source."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/catalog/sync": {
+      "post": {
+        "operationId": "CatalogSyncController_sync",
+        "tags": [
+          "admin"
+        ],
+        "summary": "POST /admin/catalog/sync",
+        "description": "Route extraite de src/catalog/catalog-sync.controller.ts:87. Rôle admin obligatoire, vérifié en base par Core. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/catalog/catalog-sync.controller.ts:87",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "full",
+                      "incremental"
+                    ]
+                  }
+                },
+                "required": [
+                  "mode"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/catalog/sync/{id}": {
+      "get": {
+        "operationId": "CatalogSyncController_getRun",
+        "tags": [
+          "admin"
+        ],
+        "summary": "GET /admin/catalog/sync/{id}",
+        "description": "Route extraite de src/catalog/catalog-sync.controller.ts:97. Rôle admin obligatoire, vérifié en base par Core. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/catalog/catalog-sync.controller.ts:97",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/admin/session": {
+      "get": {
+        "operationId": "AdminSessionController_current",
+        "tags": [
+          "admin"
+        ],
+        "summary": "GET /admin/session",
+        "description": "Route extraite de src/catalog/catalog-sync.controller.ts:112. Rôle admin obligatoire, vérifié en base par Core. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/catalog/catalog-sync.controller.ts:112",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/collection/imports/{importId}/confirm": {
+      "post": {
+        "operationId": "ImportsController_confirm",
+        "tags": [
+          "collection"
+        ],
+        "summary": "POST /collection/imports/{importId}/confirm",
+        "description": "Route extraite de src/collection/imports.controller.ts:48. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/collection/imports.controller.ts:48",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "importId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Réponse de succès déclarée par le contrôleur"
+          },
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Schéma détaillé non annoté dans le service. Voir x-source."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/collection/imports/preview": {
+      "post": {
+        "operationId": "ImportsController_preview",
+        "tags": [
+          "collection"
+        ],
+        "summary": "POST /collection/imports/preview",
+        "description": "Route extraite de src/collection/imports.controller.ts:58. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/collection/imports.controller.ts:58",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Schéma détaillé non annoté dans le service. Voir x-source."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/collection/export": {
+      "get": {
+        "operationId": "InventoryExportController_export",
+        "tags": [
+          "collection"
+        ],
+        "summary": "GET /collection/export",
+        "description": "Route extraite de src/collection/inventory-export.controller.ts:21. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/collection/inventory-export.controller.ts:21",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/collection/items": {
+      "post": {
+        "operationId": "ItemsController_add",
+        "tags": [
+          "collection"
+        ],
+        "summary": "POST /collection/items",
+        "description": "Route extraite de src/collection/items.controller.ts:53. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/collection/items.controller.ts:53",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Schéma détaillé non annoté dans le service. Voir x-source."
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "ItemsController_list",
+        "tags": [
+          "collection"
+        ],
+        "summary": "GET /collection/items",
+        "description": "Route extraite de src/collection/items.controller.ts:77. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/collection/items.controller.ts:77",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/collection/items/local": {
+      "post": {
+        "operationId": "ItemsController_addLocal",
+        "tags": [
+          "collection"
+        ],
+        "summary": "POST /collection/items/local",
+        "description": "Route extraite de src/collection/items.controller.ts:69. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/collection/items.controller.ts:69",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Schéma détaillé non annoté dans le service. Voir x-source."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/collection/items/{id}": {
+      "patch": {
+        "operationId": "ItemsController_update",
+        "tags": [
+          "collection"
+        ],
+        "summary": "PATCH /collection/items/{id}",
+        "description": "Route extraite de src/collection/items.controller.ts:85. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/collection/items.controller.ts:85",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Schéma détaillé non annoté dans le service. Voir x-source."
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "ItemsController_updatePhoto",
+        "tags": [
+          "collection"
+        ],
+        "summary": "PUT /collection/items/{id}",
+        "description": "Route extraite de src/collection/items.controller.ts:124. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/collection/items.controller.ts:124",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      },
+      "delete": {
+        "operationId": "ItemsController_remove",
+        "tags": [
+          "collection"
+        ],
+        "summary": "DELETE /collection/items/{id}",
+        "description": "Route extraite de src/collection/items.controller.ts:163. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/collection/items.controller.ts:163",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/collection/items/{id}/cover": {
+      "put": {
+        "operationId": "ItemsController_setCover",
+        "tags": [
+          "collection"
+        ],
+        "summary": "PUT /collection/items/{id}/cover",
+        "description": "Route extraite de src/collection/items.controller.ts:94. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/collection/items.controller.ts:94",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/collection/items/{id}/photo": {
+      "put": {
+        "operationId": "ItemsController_uploadPhoto",
+        "tags": [
+          "collection"
+        ],
+        "summary": "PUT /collection/items/{id}/photo",
+        "description": "Route extraite de src/collection/items.controller.ts:103. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/collection/items.controller.ts:103",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      },
+      "get": {
+        "operationId": "ItemsController_getPhoto",
+        "tags": [
+          "collection"
+        ],
+        "summary": "GET /collection/items/{id}/photo",
+        "description": "Route extraite de src/collection/items.controller.ts:144. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/collection/items.controller.ts:144",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      },
+      "delete": {
+        "operationId": "ItemsController_removePhoto",
+        "tags": [
+          "collection"
+        ],
+        "summary": "DELETE /collection/items/{id}/photo",
+        "description": "Route extraite de src/collection/items.controller.ts:155. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/collection/items.controller.ts:155",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/collection/sets": {
+      "get": {
+        "operationId": "ShelvesController_listSets",
+        "tags": [
+          "collection"
+        ],
+        "summary": "GET /collection/sets",
+        "description": "Route extraite de src/collection/shelves.controller.ts:23. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/collection/shelves.controller.ts:23",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/collection/summary": {
+      "get": {
+        "operationId": "ShelvesController_summary",
+        "tags": [
+          "collection"
+        ],
+        "summary": "GET /collection/summary",
+        "description": "Route extraite de src/collection/shelves.controller.ts:31. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/collection/shelves.controller.ts:31",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/friend-requests": {
+      "post": {
+        "operationId": "FriendsController_send",
+        "tags": [
+          "Service"
+        ],
+        "summary": "POST /friend-requests",
+        "description": "Route extraite de src/friends/friends.controller.ts:35. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/friends/friends.controller.ts:35",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Schéma détaillé non annoté dans le service. Voir x-source."
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "FriendsController_listRequests",
+        "tags": [
+          "Service"
+        ],
+        "summary": "GET /friend-requests",
+        "description": "Route extraite de src/friends/friends.controller.ts:43. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/friends/friends.controller.ts:43",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/friend-requests/{id}/accept": {
+      "post": {
+        "operationId": "FriendsController_accept",
+        "tags": [
+          "Service"
+        ],
+        "summary": "POST /friend-requests/{id}/accept",
+        "description": "Route extraite de src/friends/friends.controller.ts:51. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/friends/friends.controller.ts:51",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Réponse de succès déclarée par le contrôleur"
+          },
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/friend-requests/{id}/reject": {
+      "post": {
+        "operationId": "FriendsController_reject",
+        "tags": [
+          "Service"
+        ],
+        "summary": "POST /friend-requests/{id}/reject",
+        "description": "Route extraite de src/friends/friends.controller.ts:60. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/friends/friends.controller.ts:60",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Réponse de succès déclarée par le contrôleur"
+          },
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/friends": {
+      "get": {
+        "operationId": "FriendsController_list",
+        "tags": [
+          "Service"
+        ],
+        "summary": "GET /friends",
+        "description": "Route extraite de src/friends/friends.controller.ts:69. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/friends/friends.controller.ts:69",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/friends/{profileId}": {
+      "delete": {
+        "operationId": "FriendsController_remove",
+        "tags": [
+          "Service"
+        ],
+        "summary": "DELETE /friends/{profileId}",
+        "description": "Route extraite de src/friends/friends.controller.ts:77. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/friends/friends.controller.ts:77",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "profileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/goals": {
+      "get": {
+        "operationId": "GoalsController_list",
+        "tags": [
+          "goals"
+        ],
+        "summary": "GET /goals",
+        "description": "Route extraite de src/goals/goals.controller.ts:35. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/goals/goals.controller.ts:35",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      },
+      "post": {
+        "operationId": "GoalsController_create",
+        "tags": [
+          "goals"
+        ],
+        "summary": "POST /goals",
+        "description": "Route extraite de src/goals/goals.controller.ts:55. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/goals/goals.controller.ts:55",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Schéma détaillé non annoté dans le service. Voir x-source."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/goals/missing": {
+      "get": {
+        "operationId": "GoalsController_missing",
+        "tags": [
+          "goals"
+        ],
+        "summary": "GET /goals/missing",
+        "description": "Route extraite de src/goals/goals.controller.ts:41. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/goals/goals.controller.ts:41",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/goals/{id}": {
+      "get": {
+        "operationId": "GoalsController_findById",
+        "tags": [
+          "goals"
+        ],
+        "summary": "GET /goals/{id}",
+        "description": "Route extraite de src/goals/goals.controller.ts:46. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/goals/goals.controller.ts:46",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      },
+      "patch": {
+        "operationId": "GoalsController_update",
+        "tags": [
+          "goals"
+        ],
+        "summary": "PATCH /goals/{id}",
+        "description": "Route extraite de src/goals/goals.controller.ts:63. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/goals/goals.controller.ts:63",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Schéma détaillé non annoté dans le service. Voir x-source."
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "GoalsController_remove",
+        "tags": [
+          "goals"
+        ],
+        "summary": "DELETE /goals/{id}",
+        "description": "Route extraite de src/goals/goals.controller.ts:72. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/goals/goals.controller.ts:72",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/history/events": {
+      "get": {
+        "operationId": "HistoryController_list",
+        "tags": [
+          "history"
+        ],
+        "summary": "GET /history/events",
+        "description": "Route extraite de src/history/history.controller.ts:17. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/history/history.controller.ts:17",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/pokemon": {
+      "get": {
+        "operationId": "PokemonController_list",
+        "tags": [
+          "pokemon"
+        ],
+        "summary": "GET /pokemon",
+        "description": "Route extraite de src/pokemon/pokemon.controller.ts:12. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/pokemon/pokemon.controller.ts:12",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/profiles": {
+      "get": {
+        "operationId": "ProfilesController_search",
+        "tags": [
+          "profiles"
+        ],
+        "summary": "GET /profiles",
+        "description": "Route extraite de src/profiles/profiles.controller.ts:52. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/profiles/profiles.controller.ts:52",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/profiles/me": {
+      "get": {
+        "operationId": "ProfilesController_read",
+        "tags": [
+          "profiles"
+        ],
+        "summary": "GET /profiles/me",
+        "description": "Route extraite de src/profiles/profiles.controller.ts:60. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/profiles/profiles.controller.ts:60",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      },
+      "patch": {
+        "operationId": "ProfilesController_update",
+        "tags": [
+          "profiles"
+        ],
+        "summary": "PATCH /profiles/me",
+        "description": "Route extraite de src/profiles/profiles.controller.ts:66. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/profiles/profiles.controller.ts:66",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Schéma détaillé non annoté dans le service. Voir x-source."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/profiles/me/avatar": {
+      "put": {
+        "operationId": "ProfilesController_putAvatar",
+        "tags": [
+          "profiles"
+        ],
+        "summary": "PUT /profiles/me/avatar",
+        "description": "Route extraite de src/profiles/profiles.controller.ts:75. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/profiles/profiles.controller.ts:75",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Schéma détaillé non annoté dans le service. Voir x-source."
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "ProfilesController_removeAvatar",
+        "tags": [
+          "profiles"
+        ],
+        "summary": "DELETE /profiles/me/avatar",
+        "description": "Route extraite de src/profiles/profiles.controller.ts:98. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/profiles/profiles.controller.ts:98",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "expectedRevision",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/profiles/avatars/{avatarId}": {
+      "get": {
+        "operationId": "ProfilesController_getAvatar",
+        "tags": [
+          "profiles"
+        ],
+        "summary": "GET /profiles/avatars/{avatarId}",
+        "description": "Route extraite de src/profiles/profiles.controller.ts:106. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/profiles/profiles.controller.ts:106",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "avatarId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/profiles/{profileId}/binders": {
+      "get": {
+        "operationId": "ProfilesController_listVisitedBinders",
+        "tags": [
+          "profiles"
+        ],
+        "summary": "GET /profiles/{profileId}/binders",
+        "description": "Route extraite de src/profiles/profiles.controller.ts:116. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/profiles/profiles.controller.ts:116",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "profileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/profiles/{profileId}/binders/{binderId}": {
+      "get": {
+        "operationId": "ProfilesController_readVisitedBinder",
+        "tags": [
+          "profiles"
+        ],
+        "summary": "GET /profiles/{profileId}/binders/{binderId}",
+        "description": "Route extraite de src/profiles/profiles.controller.ts:126. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/profiles/profiles.controller.ts:126",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "profileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "binderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/profiles/{profileId}/binders/{binderId}/entries/{entryId}/photo": {
+      "get": {
+        "operationId": "ProfilesController_readVisitedPhoto",
+        "tags": [
+          "profiles"
+        ],
+        "summary": "GET /profiles/{profileId}/binders/{binderId}/entries/{entryId}/photo",
+        "description": "Route extraite de src/profiles/profiles.controller.ts:142. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/profiles/profiles.controller.ts:142",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "profileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "binderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entryId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/profiles/{profileId}": {
+      "get": {
+        "operationId": "ProfilesController_readPublic",
+        "tags": [
+          "profiles"
+        ],
+        "summary": "GET /profiles/{profileId}",
+        "description": "Route extraite de src/profiles/profiles.controller.ts:161. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/profiles/profiles.controller.ts:161",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "profileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/collection/statistics": {
+      "get": {
+        "operationId": "StatisticsController_get",
+        "tags": [
+          "collection"
+        ],
+        "summary": "GET /collection/statistics",
+        "description": "Route extraite de src/statistics/statistics.controller.ts:20. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/statistics/statistics.controller.ts:20",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/trade-offers": {
+      "post": {
+        "operationId": "TradeOffersController_create",
+        "tags": [
+          "trade-offers"
+        ],
+        "summary": "POST /trade-offers",
+        "description": "Route extraite de src/trade-offers/trade-offers.controller.ts:36. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/trade-offers/trade-offers.controller.ts:36",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Schéma détaillé non annoté dans le service. Voir x-source."
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "TradeOffersController_list",
+        "tags": [
+          "trade-offers"
+        ],
+        "summary": "GET /trade-offers",
+        "description": "Route extraite de src/trade-offers/trade-offers.controller.ts:44. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/trade-offers/trade-offers.controller.ts:44",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/trade-offers/{id}": {
+      "get": {
+        "operationId": "TradeOffersController_findById",
+        "tags": [
+          "trade-offers"
+        ],
+        "summary": "GET /trade-offers/{id}",
+        "description": "Route extraite de src/trade-offers/trade-offers.controller.ts:52. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/trade-offers/trade-offers.controller.ts:52",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      },
+      "patch": {
+        "operationId": "TradeOffersController_change",
+        "tags": [
+          "trade-offers"
+        ],
+        "summary": "PATCH /trade-offers/{id}",
+        "description": "Route extraite de src/trade-offers/trade-offers.controller.ts:60. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/trade-offers/trade-offers.controller.ts:60",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Schéma détaillé non annoté dans le service. Voir x-source."
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "TradeOffersController_withdraw",
+        "tags": [
+          "trade-offers"
+        ],
+        "summary": "DELETE /trade-offers/{id}",
+        "description": "Route extraite de src/trade-offers/trade-offers.controller.ts:69. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/trade-offers/trade-offers.controller.ts:69",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/trade-proposals": {
+      "post": {
+        "operationId": "TradeProposalsController_create",
+        "tags": [
+          "trade-proposals"
+        ],
+        "summary": "POST /trade-proposals",
+        "description": "Route extraite de src/trade-proposals/trade-proposals.controller.ts:33. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/trade-proposals/trade-proposals.controller.ts:33",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Schéma détaillé non annoté dans le service. Voir x-source."
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "TradeProposalsController_list",
+        "tags": [
+          "trade-proposals"
+        ],
+        "summary": "GET /trade-proposals",
+        "description": "Route extraite de src/trade-proposals/trade-proposals.controller.ts:41. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/trade-proposals/trade-proposals.controller.ts:41",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/trade-proposals/{id}": {
+      "get": {
+        "operationId": "TradeProposalsController_findById",
+        "tags": [
+          "trade-proposals"
+        ],
+        "summary": "GET /trade-proposals/{id}",
+        "description": "Route extraite de src/trade-proposals/trade-proposals.controller.ts:49. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/trade-proposals/trade-proposals.controller.ts:49",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/trade-proposals/{id}/contact": {
+      "get": {
+        "operationId": "TradeProposalsController_contact",
+        "tags": [
+          "trade-proposals"
+        ],
+        "summary": "GET /trade-proposals/{id}/contact",
+        "description": "Route extraite de src/trade-proposals/trade-proposals.controller.ts:57. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/trade-proposals/trade-proposals.controller.ts:57",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    },
+    "/trade-proposals/{id}/accept": {
+      "post": {
+        "operationId": "TradeProposalsController_accept",
+        "tags": [
+          "trade-proposals"
+        ],
+        "summary": "POST /trade-proposals/{id}/accept",
+        "description": "Route extraite de src/trade-proposals/trade-proposals.controller.ts:65. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/trade-proposals/trade-proposals.controller.ts:65",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Réponse de succès déclarée par le contrôleur"
+          },
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Schéma détaillé non annoté dans le service. Voir x-source."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/trade-proposals/{id}/reject": {
+      "post": {
+        "operationId": "TradeProposalsController_reject",
+        "tags": [
+          "trade-proposals"
+        ],
+        "summary": "POST /trade-proposals/{id}/reject",
+        "description": "Route extraite de src/trade-proposals/trade-proposals.controller.ts:80. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/trade-proposals/trade-proposals.controller.ts:80",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Réponse de succès déclarée par le contrôleur"
+          },
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Schéma détaillé non annoté dans le service. Voir x-source."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/trade-proposals/{id}/cancel": {
+      "post": {
+        "operationId": "TradeProposalsController_cancel",
+        "tags": [
+          "trade-proposals"
+        ],
+        "summary": "POST /trade-proposals/{id}/cancel",
+        "description": "Route extraite de src/trade-proposals/trade-proposals.controller.ts:95. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/trade-proposals/trade-proposals.controller.ts:95",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Réponse de succès déclarée par le contrôleur"
+          },
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Schéma détaillé non annoté dans le service. Voir x-source."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/collection/valuation": {
+      "get": {
+        "operationId": "ValuationController_get",
+        "tags": [
+          "collection"
+        ],
+        "summary": "GET /collection/valuation",
+        "description": "Route extraite de src/valuation/valuation.controller.ts:15. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/valuation/valuation.controller.ts:15",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Token opaque de session en base, pas un JWT."
+      }
+    }
+  }
+}

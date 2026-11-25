@@ -1,0 +1,85 @@
+Validation locale — P2A26E1-206 — 20 novembre 2026
+
+Stack Docker isolée pokeledger-206-local ; volumes et ports propres.
+Auth, Core, PostgreSQL 17, Redis et catalog-sync : vrais services construits depuis les clones.
+Fournisseur Cardex : fixture HTTP locale contrôlée ; aucun appel à Cardex réel.
+Mailpit : SMTP local, aucun courriel externe.
+
+Résultats des suites :
+- Admin : 33 tests HTTP Fastify, build TypeScript strict et image Docker réussis.
+- Auth : 313 tests unitaires et 106 tests PostgreSQL/SMTP réussis ; build et lint réussis.
+- Core : 904 tests unitaires et 455 tests HTTP/PostgreSQL réussis ; build et lint réussis.
+- catalog-sync : 98 tests réussis, PostgreSQL/Redis compris ; build et lint réussis.
+Total : 1 909 tests réussis ; aucun test ignoré dans ces exécutions finales.
+Audit npm du dépôt Admin : 0 vulnérabilité.
+Compose de la stack validé ; migrations Auth/catalogue/Core appliquées avec leurs rôles réels.
+
+71 contrôles HTTP d’intégration réels réussis :
+- Inscription de comptes QA, promotion SQL admin dans la seule base QA.
+- Connexion admin, refus user et révocation de sa session Auth.
+- Protection des pages, assets et spécifications OpenAPI.
+- Vérification du cookie HttpOnly, SameSite et no-store.
+- CSRF manquant et origine étrangère refusés.
+- Synchronisation full complète et écriture des cartes par le vrai worker.
+- Synchronisation incremental : extension inchangée ignorée.
+- Synchronisations partial et failed avec erreurs fournisseur contrôlées.
+- runId et bilan confirmés directement dans PostgreSQL.
+- Expiration, révocation et changement de rôle pris en compte immédiatement.
+- Logout confirmé dans Auth ; refus des ressources après déconnexion.
+- Panne Core : refus fermé, cookie conservé, reprise réussie.
+- Panne Auth au logout : erreur explicite, nouvelle tentative réussie après reprise.
+- Aucun mot de passe QA dans les logs du portail.
+
+Correction détectée hors Admin : deux assertions dans test/login.e2e-spec.ts d’Auth
+n’attendaient pas username alors que leur propre SELECT le récupère depuis le contrat
+existant. Les attentes sont corrigées ; aucune logique Auth de production n’a été changée.
+
+Vérification complémentaire dans le navigateur après correction CSRF :
+- Diagnostic initial de masquage écarté : le serveur recevait un nonce complet.
+- Un second GET /login sans cookie créait une session différente, alors que le
+  formulaire affichait encore l’ancien nonce. Le client récupère désormais le
+  nonce du cookie courant via GET /csrf juste avant chaque mutation.
+- Connexion admin, synchronisation full terminée avec bilan réel du worker,
+  rendu Swagger Core, déconnexion et reconnexion vérifiés dans le navigateur.
+- Six nouveaux tests couvrent la désynchronisation, la liaison cookie/nonce,
+  les réponses JSON, les ressources de login et le refus CORS.
+- Origin, CSRF, validation admin par Core et cookies HttpOnly restent actifs.
+
+Limites :
+- Pas de validation contre Cardex externe ou une infrastructure de production.
+- Les schémas OpenAPI métier non annotés restent explicitement ouverts ; leur
+  enrichissement et la génération CI inter-dépôts restent à faire.
+- L’Admin dépend du changement Core GET /admin/session, encore local.
+- Cette validation n’achève pas les revues et la CI distante exigées par l’équipe.
+
+
+Suivi de progression initial (P2A26E1-206, avant la refonte ci-dessous) :
+- Compteurs d’extensions et cartes validées calculés depuis le checkpoint existant
+  de l’API Core, actualisation toutes les 3 secondes et temps écoulé depuis started_at.
+- Affichage vérifié pendant le vrai import Cardex : 23 extensions et 2 235 cartes
+  lors de la capture ; les valeurs continuent à progresser sans redémarrer le worker.
+- Date du job en cours récupérée depuis processedOn dans Redis, jamais estimée.
+- Correction worker préparée séparément : startRun renseigne started_at aussi si
+  Core a précréé la ligne queued ; la première date est conservée lors d’une reprise.
+  Test PostgreSQL ajouté et réussi. Correctif non activé sur le worker en cours pour
+  préserver cet import ; à déployer une fois celui-ci terminé.
+- 4 nouveaux tests Admin pour les compteurs/durées et 1 test PostgreSQL worker.
+
+Refonte du portail Admin — 20 novembre 2026 :
+- Périmètre de cette passe : dépôt Admin uniquement. Les suites des autres services
+  ci-dessus décrivent la validation précédente et n’ont pas été relancées ici.
+- 41 tests Admin réussis ; build TypeScript strict et image Docker Admin réussis.
+- Audit des dépendances de production Admin : 0 vulnérabilité.
+- Galerie limitée au checkpoint de l’exécution suivie, recherche d’extensions,
+  affichage progressif, pagination et recherche des cartes via les routes Core existantes.
+- Vérification dans le navigateur avec le catalogue local importé de Cardex :
+  172 extensions validées, 17 306 cartes ; Stellar Crown, page 2 et recherche Venusaur,
+  puis ouverture de sa fiche détaillée. Aucune synchronisation lancée par cette QA.
+- Documentation Swagger Core chargée avec succès dans la nouvelle interface.
+- Vérification mobile à 390 × 844 : recherche Roaring Skies, déconnexion visible,
+  pas de débordement horizontal ; retour ensuite au viewport normal.
+- Identifiant restauré après rechargement ; chronomètre HH:MM:SS évoluant à la seconde.
+- Lecture du suivi chaque seconde au premier plan, toutes les 5 secondes en arrière-plan,
+  une requête de suivi à la fois. Les compteurs restent liés aux extensions validées.
+- Les illustrations publiques sont limitées au CDN Cardex ; les polices sont locales.
+- Aucun changement de code dans Auth, Core, catalog-sync ou Infra pendant cette passe.
