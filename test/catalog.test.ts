@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { artworkUrl, validatedSets, validSetId } from '../src/catalog.ts';
+import { artworkUrl, setDialogMeta, validatedSets, validSetId } from '../src/catalog.ts';
 import type { CatalogSet } from '../src/catalog.ts';
 const sets: CatalogSet[] = [
   { id: 'base1', name: 'Base', printedTotal: 102, releaseDate: '1999-01-09', supported: true },
@@ -20,6 +20,7 @@ test('extension search uses actual names and identifiers', () => {
 test('missing metadata stays explicit and malformed checkpoints are rejected', () => {
   assert.deepEqual(validatedSets(null, sets), []);
   const unknown = validatedSets({ unknown: 8 }, sets)[0]; assert.equal(unknown.name, 'unknown'); assert.equal(unknown.metadataAvailable, false); assert.equal(unknown.releaseDate, null);
+  assert.equal(unknown.printedTotal, null); assert.equal(unknown.committedCards, 8);
   assert.equal(validatedSets({ '.': 1, '..': 2, bad: -1, fraction: 1.5, text: '9' }, sets).length, 0);
 });
 test('artwork uses only the HTTPS CDN supplied by Core without credentials', () => {
@@ -29,4 +30,11 @@ test('artwork uses only the HTTPS CDN supplied by Core without credentials', () 
 test('set identifiers reject empty values, control characters and traversal markers', () => {
   for (const value of ['', '..', '.', ' base1', 'base1\n', null]) assert.equal(validSetId(value), false);
   assert.equal(validSetId('base1'), true);
+});
+test('an extension without printed total opens with an explicit mention (Core P2A26E1-208)', () => {
+  const withoutTotal: CatalogSet = { id: 'sv3pt5', name: '151', printedTotal: null, releaseDate: '2023-09-22', supported: true };
+  assert.equal(setDialogMeta(withoutTotal, 'sept. 2023'), 'sv3pt5 · total imprimé non fourni · sept. 2023');
+  const opened = validatedSets({ sv3pt5: 207 }, [withoutTotal])[0];
+  assert.equal(setDialogMeta(opened, 'sept. 2023'), 'sv3pt5 · total imprimé non fourni · sept. 2023');
+  assert.equal(setDialogMeta({ id: 'base1', printedTotal: 102 }, 'janv. 1999'), 'base1 · 102 cartes annoncées · janv. 1999');
 });
