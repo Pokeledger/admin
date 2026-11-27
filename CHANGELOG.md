@@ -3,6 +3,11 @@
 Toutes les modifications notables de PokeLedger Admin sont consignées ici.
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le projet suit le [versionnement sémantique](https://semver.org/lang/fr/).
 
+## [0.3.2] - 2026-11-26
+
+### Corrigé
+- Explorateur du catalogue : une extension s'ouvre de nouveau quand Core renvoie `printedTotal: null` (Core v0.3.1, P2A26E1-208). La ligne sous son nom affiche « total imprimé non fourni » au lieu de planter; sans métadonnées d'extension, le total imprimé reste inconnu au lieu de reprendre le nombre de cartes enregistrées.
+
 ## [0.3.1] - 2026-11-25
 
 ### Ajouté

@@ -1,4 +1,4 @@
-import { artworkUrl, validatedSets, validSetId } from './catalog.ts';
+import { artworkUrl, setDialogMeta, validatedSets, validSetId } from './catalog.ts';
 import type { CatalogCard, CatalogSet, CatalogPage } from './catalog.ts';
 type Api = (path: string) => Promise<Record<string, unknown>>;
 const element = <K extends keyof HTMLElementTagNameMap>(tag: K, className = '', value?: string): HTMLElementTagNameMap[K] => {
@@ -169,7 +169,7 @@ export function createExplorer(api: Api) {
     activeSet = set; page = 1; cardQuery = '';
     document.querySelector<HTMLInputElement>('#card-search')!.value = '';
     document.querySelector('#set-dialog-title')!.textContent = set.name;
-    document.querySelector('#set-dialog-meta')!.textContent = `${set.id} · ${set.printedTotal.toLocaleString('fr-CA')} cartes annoncées · ${formatDate(set.releaseDate)}`;
+    document.querySelector('#set-dialog-meta')!.textContent = setDialogMeta(set, formatDate(set.releaseDate));
     if (!setDialog.open) setDialog.showModal();
     void loadCards();
   }
