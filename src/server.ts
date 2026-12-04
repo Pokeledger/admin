@@ -11,8 +11,10 @@ import type { PortalSession } from './security.ts';
 import type { ApiClient } from './upstream.ts';
 import { UpstreamError } from './upstream.ts';
 import { login, dashboard, docs } from './views.ts';
+import { latestApk } from './apk.ts';
+import { createReadStream } from 'node:fs';
 
-export interface PortalConfig { key: string; origin: string; secure: boolean; api: ApiClient }
+export interface PortalConfig { key: string; origin: string; secure: boolean; api: ApiClient; apkDir?: string }
 const root = fileURLToPath(new URL('../', import.meta.url));
 const swaggerRoot = dirname(createRequire(import.meta.url).resolve('swagger-ui-dist/package.json'));
 const fontRoot = dirname(createRequire(import.meta.url).resolve('@fontsource/manrope/package.json'));
@@ -146,7 +148,22 @@ export async function createApp(config: PortalConfig) {
     clear(reply);
     return request.headers.accept?.includes('application/json') ? reply.send({ redirect: '/login' }) : reply.redirect('/login', 303);
   });
-  app.get('/', async (request, reply) => { const s = sessionFor(request); return reply.type('text/html').send(dashboard(s.csrf, s.username!)); });
+  app.get('/', async (request, reply) => { const s = sessionFor(request); return reply.type('text/html').send(dashboard(s.csrf, s.username!, await latestApk(config.apkDir))); });
+  // APK de production, réservé aux administrateurs comme toute route non publique (hook onRequest).
+  app.get('/api/apk', async (_request, reply) => {
+    const apk = await latestApk(config.apkDir);
+    if (!apk) return reply.code(404).send({ message: 'Aucun APK de production n’est déposé sur le serveur.' });
+    const { path: _path, ...info } = apk;
+    return info;
+  });
+  app.get('/apk/download', async (_request, reply) => {
+    const apk = await latestApk(config.apkDir);
+    if (!apk) return reply.code(404).type('text/plain; charset=utf-8').send('Aucun APK de production n’est déposé sur le serveur.');
+    return reply.headers({
+      'Content-Type': 'application/vnd.android.package-archive', 'Content-Length': String(apk.size),
+      'Content-Disposition': `attachment; filename="${apk.fileName}"`, 'X-Checksum-SHA256': apk.sha256,
+    }).send(createReadStream(apk.path));
+  });
   app.get('/api/session', async (request) => ({ username: sessionFor(request).username }));
   for (const service of ['auth', 'core'] as const) {
     app.get(`/docs/${service}`, async (request, reply) => { const s = sessionFor(request); return reply.type('text/html').send(docs(service, s.csrf, s.username!)); });

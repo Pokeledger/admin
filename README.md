@@ -23,6 +23,10 @@ localement, sans CDN ni validateur externe.
   identifiant, cartes par pages de 24, recherche de cartes et fiche détaillée.
   Seuls les identifiants présents dans le checkpoint apparaissent dans la galerie.
 - Documentation d’Auth et Core en lecture seule ; téléchargement OpenAPI protégé.
+- Téléchargement de l’APK Android de production (bouton de la page Synchronisation, `/apk/download`,
+  réservé aux administrateurs) : le plus récent `pokeledger-<x.y.z>.apk` du dossier `APK_DIR`, avec sa
+  taille et son SHA-256 (`/api/apk`, en-tête `X-Checksum-SHA256`). Aucun chemin n’est lu depuis la requête ;
+  sans dossier ou sans APK, le bouton est désactivé et le dit. L’APK n’est jamais versionné.
 - Déconnexion qui révoque la session dans Auth. Les pannes sont affichées sans faux succès.
 
 ## Démarrage local
@@ -89,6 +93,7 @@ sessions Auth, lesquelles restent soumises à leur expiration/révocation en bas
 | `SESSION_KEY` | 64 caractères hex pour 32 octets aléatoires ; obligatoire |
 | `COOKIE_SECURE` | `true` par défaut ; `false` en HTTP local seulement |
 | `ALLOW_LOCAL_HTTP` | Exception explicite à `NODE_ENV=production` pour Docker local lié à 127.0.0.1 |
+| `APK_DIR` | Facultatif. Dossier monté en lecture seule où déposer l’APK signé, nommé `pokeledger-<x.y.z>.apk` (ex. `/apk` dans Docker) |
 
 En production HTTPS, utiliser une origine HTTPS, `COOKIE_SECURE=true` et ne pas activer
 `ALLOW_LOCAL_HTTP`. La pile locale d’infra lie le port du portail à 127.0.0.1 et définit

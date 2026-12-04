@@ -1,3 +1,4 @@
+import type { ApkInfo } from './apk.ts';
 export const escape = (value: string) => value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]!);
 const paths: Record<string, string> = {
   grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
@@ -10,6 +11,7 @@ const paths: Record<string, string> = {
   close: '<path d="m6 6 12 12M18 6 6 18"/>',
   check: '<path d="m5 12 4 4L19 6"/>',
   logout: '<path d="M9 4H4v16h5m5-12 4 4-4 4m-5-4h10"/>',
+  download: '<path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/>',
 };
 export const icon = (name: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] ?? paths.grid}</svg>`;
 const brand = `<span class="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="12" fill="currentColor"/><path d="M10 20h20M20 10a10 10 0 1 0 0 20 10 10 0 0 0 0-20Z" fill="none" stroke="#101d32" stroke-width="2.5"/><circle cx="20" cy="20" r="4" fill="currentColor" stroke="#101d32" stroke-width="2.5"/></svg></span><span>PokeLedger<small>Studio du catalogue</small></span>`;
@@ -20,10 +22,15 @@ export function layout(title: string, body: string, csrf = '', username?: string
 export function login(csrf: string, message = '') {
   return layout('Connexion', `<section class="login-card"><a class="brand" href="/login">${brand}</a><div class="login-heading"><span class="small-pill">${icon('shield')} Administration</span><h1>Votre catalogue.<br>Votre terrain de jeu.</h1><p>Connectez-vous pour synchroniser les cartes et explorer les extensions de votre équipe.</p></div><p id="login-message" class="notice error" role="alert" ${message ? '' : 'hidden'}>${escape(message)}</p><form method="post" action="/login"><input type="hidden" name="csrf" value="${csrf}"><label for="identifier">Courriel ou nom d’utilisateur</label><input id="identifier" name="identifier" autocomplete="username" maxlength="320" required autofocus><label for="password">Mot de passe</label><input id="password" name="password" type="password" autocomplete="current-password" maxlength="1024" required><button class="primary">Se connecter</button></form><p class="login-footnote">Accès réservé aux comptes au rôle admin.</p></section>`, csrf);
 }
-export function dashboard(csrf: string, username: string) {
+const megabytes = (bytes: number) => `${(bytes / 1_048_576).toLocaleString('fr-CA', { maximumFractionDigits: 1 })} Mo`;
+function apkAction(apk?: ApkInfo) {
+  if (!apk) return `<div class="apk-action"><button class="secondary" disabled>${icon('download')} APK Android</button><small class="apk-meta">Aucun APK de production déposé sur le serveur.</small></div>`;
+  return `<div class="apk-action"><a class="secondary" href="/apk/download" download="${escape(apk.fileName)}">${icon('download')} Télécharger l’APK ${escape(apk.version)}</a><small class="apk-meta" title="SHA-256 ${escape(apk.sha256)}">${escape(megabytes(apk.size))} · SHA-256 ${escape(apk.sha256.slice(0, 12))}…</small></div>`;
+}
+export function dashboard(csrf: string, username: string, apk?: ApkInfo) {
   return layout('Synchronisation', `
     <div class="topbar"><div class="breadcrumb">Catalogue <span>/</span> <strong>Synchronisation</strong></div><span class="topbar-access">${icon('shield')} Accès administrateur</span></div>
-    <header class="page-header"><div><h1>Le catalogue, en mouvement.</h1><p>Suivez la synchronisation. Explorez chaque extension validée.</p></div><button class="primary" id="open-sync">${icon('sync')} Nouvelle synchronisation</button></header>
+    <header class="page-header"><div><h1>Le catalogue, en mouvement.</h1><p>Suivez la synchronisation. Explorez chaque extension validée.</p></div><div class="header-actions">${apkAction(apk)}<button class="primary" id="open-sync">${icon('sync')} Nouvelle synchronisation</button></div></header>
     <section class="sync-hero" aria-label="Suivi de synchronisation">
       <div class="hero-copy"><span class="live-label" id="run-status"><span class="status-dot"></span>Prêt à synchroniser</span><h2>Chaque carte.<br>À sa place.</h2><p id="run-description">Un point de vue sur votre catalogue Pokémon,<br>de la première carte à la dernière extension.</p><div class="run-reference"><span>Exécution suivie</span><button id="copy-run" class="copy-run" disabled title="Copier l’identifiant">Aucune sélection</button></div></div>
       <div class="hero-art" id="hero-art" aria-hidden="true"><div class="hero-orbit"></div><div class="card-back card-back-a"><span>PokéLedger</span><i></i></div><div class="card-back card-back-b"><span>PokéLedger</span><i></i></div><div class="card-back card-back-c"><span>PokéLedger</span><i></i></div><span class="hero-art-caption">Le plaisir de tout retrouver.</span></div>
