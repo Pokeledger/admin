@@ -11,7 +11,8 @@ import type { PortalSession } from './security.ts';
 import type { ApiClient } from './upstream.ts';
 import { UpstreamError } from './upstream.ts';
 import { login, dashboard, docs } from './views.ts';
-import { latestApk } from './apk.ts';
+import { ApkError, latestApk, MAX_APK_BYTES, saveApk } from './apk.ts';
+import type { Readable } from 'node:stream';
 import { createReadStream } from 'node:fs';
 
 export interface PortalConfig { key: string; origin: string; secure: boolean; api: ApiClient; apkDir?: string }
@@ -148,7 +149,23 @@ export async function createApp(config: PortalConfig) {
     clear(reply);
     return request.headers.accept?.includes('application/json') ? reply.send({ redirect: '/login' }) : reply.redirect('/login', 303);
   });
-  app.get('/', async (request, reply) => { const s = sessionFor(request); return reply.type('text/html').send(dashboard(s.csrf, s.username!, await latestApk(config.apkDir))); });
+  app.get('/', async (request, reply) => { const s = sessionFor(request); return reply.type('text/html').send(dashboard(s.csrf, s.username!, await latestApk(config.apkDir), Boolean(config.apkDir))); });
+  // Corps brut, lu en flux : l'APK n'est jamais chargé entier en mémoire.
+  app.addContentTypeParser('application/vnd.android.package-archive', (_request, payload, done) => done(null, payload));
+  // Téléversement réservé aux administrateurs (onRequest), avec Origin et CSRF (preHandler) comme toute écriture.
+  app.post('/api/apk', { bodyLimit: MAX_APK_BYTES }, async (request, reply) => {
+    if (!config.apkDir) return reply.code(503).send({ message: 'Le dossier des APK n’est pas configuré sur ce serveur (APK_DIR).' });
+    const declared = Number(request.headers['content-length']);
+    if (!Number.isSafeInteger(declared) || declared <= 0) return reply.code(411).send({ message: 'La taille du fichier est requise.' });
+    if (declared > MAX_APK_BYTES) return reply.code(413).send({ message: `L’APK dépasse ${MAX_APK_BYTES / 1_048_576} Mo.` });
+    const version = request.headers['x-apk-version'];
+    try {
+      return reply.code(201).send(await saveApk(config.apkDir, typeof version === 'string' ? version : '', request.body as Readable));
+    } catch (error) {
+      if (error instanceof ApkError) return reply.code(error.status).send({ message: error.message });
+      throw error;
+    }
+  });
   // APK de production, réservé aux administrateurs comme toute route non publique (hook onRequest).
   app.get('/api/apk', async (_request, reply) => {
     const apk = await latestApk(config.apkDir);

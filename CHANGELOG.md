@@ -12,7 +12,7 @@ Première version stable du portail interne, alignée sur la production (Auth v0
 - `develop` reçoit les releases 0.3.0 à 0.3.2 de `main` (version `0.3.2`, CHANGELOG), jamais reportées.
 
 ### Ajouté
-- Téléchargement de l'APK Android de production depuis la page Synchronisation (`/apk/download`, réservé aux administrateurs) : le plus récent `pokeledger-<x.y.z>.apk` du dossier `APK_DIR`, avec version, taille et SHA-256. Bouton désactivé et message clair sans APK. À monter en lecture seule par le compose d'infra.
+- APK Android de production sur la page Synchronisation, réservé aux administrateurs : téléversement (`POST /api/apk`, CSRF et Origin, 200 Mo au plus, archive ZIP exigée, version `x.y.z`, remplace l'APK précédent) et téléchargement (`/apk/download`) avec version, taille et SHA-256. Stocké dans le volume Docker `/data/apk` (`APK_DIR`), gardé quand le conteneur est recréé ; aucun changement d'infra requis. Bouton désactivé et message clair sans APK.
 - Bilan d'une synchronisation terminée : couverture des prix avant et après (`priceCoverage` de catalog-sync v0.3.2+) et nombre de diagnostics par type (`missing_price_match`, `price_source_error`, `price_source_paused`, `provider_total_exceeded`), au-dessus du JSON brut. Une couverture absente ou incohérente n'est pas affichée ; un code inconnu garde son nom.
 
 ## [0.3.2] - 2026-11-26

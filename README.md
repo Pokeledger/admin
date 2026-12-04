@@ -23,10 +23,18 @@ localement, sans CDN ni validateur externe.
   identifiant, cartes par pages de 24, recherche de cartes et fiche détaillée.
   Seuls les identifiants présents dans le checkpoint apparaissent dans la galerie.
 - Documentation d’Auth et Core en lecture seule ; téléchargement OpenAPI protégé.
-- Téléchargement de l’APK Android de production (bouton de la page Synchronisation, `/apk/download`,
-  réservé aux administrateurs) : le plus récent `pokeledger-<x.y.z>.apk` du dossier `APK_DIR`, avec sa
-  taille et son SHA-256 (`/api/apk`, en-tête `X-Checksum-SHA256`). Aucun chemin n’est lu depuis la requête ;
-  sans dossier ou sans APK, le bouton est désactivé et le dit. L’APK n’est jamais versionné.
+- APK Android de production, réservé aux administrateurs (page Synchronisation) :
+  - **Téléverser** (« Téléverser l’APK » / « Remplacer l’APK ») : `POST /api/apk`, corps brut
+    `application/vnd.android.package-archive`, en-têtes `X-Apk-Version: x.y.z` et `X-CSRF-Token`, Origin vérifiée.
+    200 Mo au plus, archive ZIP exigée (un APK en est une), écrit d’abord dans un fichier temporaire puis
+    renommé `pokeledger-<x.y.z>.apk` ; les autres APK du dossier sont retirés. La signature Android n’est pas
+    vérifiable par le portail : n’y déposer que l’APK release signé.
+  - **Télécharger** : `/apk/download`, le plus récent `pokeledger-<x.y.z>.apk` du dossier `APK_DIR`, avec sa
+    taille et son SHA-256 (`/api/apk`, en-tête `X-Checksum-SHA256`). Aucun chemin n’est lu depuis la requête ;
+    sans APK, le bouton est désactivé et le dit. L’APK n’est jamais versionné.
+  - Stockage : l’image Docker déclare `VOLUME /data/apk` (`APK_DIR=/data/apk`). Le volume est gardé quand le
+    conteneur est recréé (`docker compose up --build`, redéploiement) ; un `docker compose down` puis `up` en
+    crée un nouveau : téléverser l’APK de nouveau. Nommer ce volume dans le compose d’infra le rendrait permanent.
 - Déconnexion qui révoque la session dans Auth. Les pannes sont affichées sans faux succès.
 
 ## Démarrage local
@@ -93,7 +101,7 @@ sessions Auth, lesquelles restent soumises à leur expiration/révocation en bas
 | `SESSION_KEY` | 64 caractères hex pour 32 octets aléatoires ; obligatoire |
 | `COOKIE_SECURE` | `true` par défaut ; `false` en HTTP local seulement |
 | `ALLOW_LOCAL_HTTP` | Exception explicite à `NODE_ENV=production` pour Docker local lié à 127.0.0.1 |
-| `APK_DIR` | Facultatif. Dossier monté en lecture seule où déposer l’APK signé, nommé `pokeledger-<x.y.z>.apk` (ex. `/apk` dans Docker) |
+| `APK_DIR` | Dossier des APK téléversés (`/data/apk` dans l’image Docker, volume). Absent en local : téléversement refusé (`503`) et bouton désactivé |
 
 En production HTTPS, utiliser une origine HTTPS, `COOKIE_SECURE=true` et ne pas activer
 `ALLOW_LOCAL_HTTP`. La pile locale d’infra lie le port du portail à 127.0.0.1 et définit
