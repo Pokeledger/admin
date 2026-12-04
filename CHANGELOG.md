@@ -3,7 +3,9 @@
 Toutes les modifications notables de PokeLedger Admin sont consignées ici.
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le projet suit le [versionnement sémantique](https://semver.org/lang/fr/).
 
-## [Non publié]
+## [1.0.0] - 2026-12-04
+
+Première version stable du portail interne, alignée sur la production (Auth v0.3.1, Core v0.3.4, catalog-sync v0.3.3).
 
 ### Modifié
 - Documentation OpenAPI régénérée depuis les versions en production : Auth v0.3.1 et Core v0.3.4 (elle datait de v0.2.0-preview). Nouvelles routes : `DELETE /auth/account` (corps `password`, session Bearer), `GET`/`PATCH /profiles/me/preferences`, `POST /trade-proposals/{id}/complete` ; références de lignes mises à jour.
