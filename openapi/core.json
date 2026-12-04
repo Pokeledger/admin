@@ -3,10 +3,10 @@
   "info": {
     "title": "PokeLedger Core",
     "version": "0.1.0",
-    "description": "Inventaire des routes livrées, extrait des contrôleurs NestJS. Révision 7cafe462fef366382f15cd5273c78bdde5e37dda + modifications locales. Les schémas ouverts signalent les contrats à enrichir ; aucun schéma métier n’est inventé. Le portail ne permet pas d’exécuter les routes depuis Swagger."
+    "description": "Inventaire des routes livrées, extrait des contrôleurs NestJS. Révision 123e1786284248d04768959d31f27dbe776622dc. Les schémas ouverts signalent les contrats à enrichir ; aucun schéma métier n’est inventé. Le portail ne permet pas d’exécuter les routes depuis Swagger."
   },
-  "x-source-revision": "7cafe462fef366382f15cd5273c78bdde5e37dda",
-  "x-source-dirty": true,
+  "x-source-revision": "123e1786284248d04768959d31f27dbe776622dc",
+  "x-source-dirty": false,
   "paths": {
     "/": {
       "get": {
@@ -51,8 +51,8 @@
           "binders"
         ],
         "summary": "GET /binders",
-        "description": "Route extraite de src/binders/binders.controller.ts:43. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
-        "x-source": "src/binders/binders.controller.ts:43",
+        "description": "Route extraite de src/binders/binders.controller.ts:46. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/binders/binders.controller.ts:46",
         "security": [
           {
             "session": []
@@ -86,14 +86,23 @@
           "binders"
         ],
         "summary": "POST /binders",
-        "description": "Route extraite de src/binders/binders.controller.ts:56. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
-        "x-source": "src/binders/binders.controller.ts:56",
+        "description": "Route extraite de src/binders/binders.controller.ts:59. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/binders/binders.controller.ts:59",
         "security": [
           {
             "session": []
           }
         ],
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "x-pokeledger-binders-version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "401": {
             "description": "Session absente, supprimée ou expirée"
@@ -126,8 +135,8 @@
           "binders"
         ],
         "summary": "GET /binders/{binderId}",
-        "description": "Route extraite de src/binders/binders.controller.ts:64. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
-        "x-source": "src/binders/binders.controller.ts:64",
+        "description": "Route extraite de src/binders/binders.controller.ts:71. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/binders/binders.controller.ts:71",
         "security": [
           {
             "session": []
@@ -169,8 +178,8 @@
           "binders"
         ],
         "summary": "PUT /binders/{binderId}",
-        "description": "Route extraite de src/binders/binders.controller.ts:92. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
-        "x-source": "src/binders/binders.controller.ts:92",
+        "description": "Route extraite de src/binders/binders.controller.ts:99. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/binders/binders.controller.ts:99",
         "security": [
           {
             "session": []
@@ -181,6 +190,14 @@
             "name": "binderId",
             "in": "path",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-pokeledger-binders-version",
+            "in": "header",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -216,8 +233,8 @@
           "binders"
         ],
         "summary": "DELETE /binders/{binderId}",
-        "description": "Route extraite de src/binders/binders.controller.ts:101. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
-        "x-source": "src/binders/binders.controller.ts:101",
+        "description": "Route extraite de src/binders/binders.controller.ts:112. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/binders/binders.controller.ts:112",
         "security": [
           {
             "session": []
@@ -253,8 +270,8 @@
           "binders"
         ],
         "summary": "PUT /binders/{binderId}/order",
-        "description": "Route extraite de src/binders/binders.controller.ts:83. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
-        "x-source": "src/binders/binders.controller.ts:83",
+        "description": "Route extraite de src/binders/binders.controller.ts:90. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/binders/binders.controller.ts:90",
         "security": [
           {
             "session": []
@@ -302,8 +319,8 @@
           "binders"
         ],
         "summary": "GET /binders/{binderId}/items",
-        "description": "Route extraite de src/binders/binders.controller.ts:109. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
-        "x-source": "src/binders/binders.controller.ts:109",
+        "description": "Route extraite de src/binders/binders.controller.ts:120. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/binders/binders.controller.ts:120",
         "security": [
           {
             "session": []
@@ -337,8 +354,8 @@
           "binders"
         ],
         "summary": "POST /binders/{binderId}/items",
-        "description": "Route extraite de src/binders/binders.controller.ts:117. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
-        "x-source": "src/binders/binders.controller.ts:117",
+        "description": "Route extraite de src/binders/binders.controller.ts:128. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/binders/binders.controller.ts:128",
         "security": [
           {
             "session": []
@@ -349,6 +366,14 @@
             "name": "binderId",
             "in": "path",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-pokeledger-binders-version",
+            "in": "header",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -386,8 +411,8 @@
           "binders"
         ],
         "summary": "PUT /binders/{binderId}/items/{itemId}",
-        "description": "Route extraite de src/binders/binders.controller.ts:126. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
-        "x-source": "src/binders/binders.controller.ts:126",
+        "description": "Route extraite de src/binders/binders.controller.ts:146. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/binders/binders.controller.ts:146",
         "security": [
           {
             "session": []
@@ -441,8 +466,8 @@
           "binders"
         ],
         "summary": "DELETE /binders/{binderId}/items/{itemId}",
-        "description": "Route extraite de src/binders/binders.controller.ts:141. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
-        "x-source": "src/binders/binders.controller.ts:141",
+        "description": "Route extraite de src/binders/binders.controller.ts:161. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/binders/binders.controller.ts:161",
         "security": [
           {
             "session": []
@@ -461,6 +486,14 @@
             "name": "itemId",
             "in": "path",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-pokeledger-binders-version",
+            "in": "header",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -1901,6 +1934,72 @@
         }
       }
     },
+    "/profiles/me/preferences": {
+      "get": {
+        "operationId": "PreferencesController_read",
+        "tags": [
+          "profiles"
+        ],
+        "summary": "GET /profiles/me/preferences",
+        "description": "Route extraite de src/profiles/preferences.controller.ts:23. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/profiles/preferences.controller.ts:23",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        }
+      },
+      "patch": {
+        "operationId": "PreferencesController_update",
+        "tags": [
+          "profiles"
+        ],
+        "summary": "PATCH /profiles/me/preferences",
+        "description": "Route extraite de src/profiles/preferences.controller.ts:29. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/profiles/preferences.controller.ts:29",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Schéma détaillé non annoté dans le service. Voir x-source."
+              }
+            }
+          }
+        }
+      }
+    },
     "/profiles": {
       "get": {
         "operationId": "ProfilesController_search",
@@ -2745,6 +2844,58 @@
         "summary": "POST /trade-proposals/{id}/cancel",
         "description": "Route extraite de src/trade-proposals/trade-proposals.controller.ts:95. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
         "x-source": "src/trade-proposals/trade-proposals.controller.ts:95",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Réponse de succès déclarée par le contrôleur"
+          },
+          "401": {
+            "description": "Session absente, supprimée ou expirée"
+          },
+          "403": {
+            "description": "Rôle insuffisant"
+          },
+          "default": {
+            "description": "Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "Schéma détaillé non annoté dans le service. Voir x-source."
+              }
+            }
+          }
+        }
+      }
+    },
+    "/trade-proposals/{id}/complete": {
+      "post": {
+        "operationId": "TradeProposalsController_complete",
+        "tags": [
+          "trade-proposals"
+        ],
+        "summary": "POST /trade-proposals/{id}/complete",
+        "description": "Route extraite de src/trade-proposals/trade-proposals.controller.ts:111. Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.",
+        "x-source": "src/trade-proposals/trade-proposals.controller.ts:111",
         "security": [
           {
             "session": []

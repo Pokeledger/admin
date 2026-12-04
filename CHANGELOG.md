@@ -3,6 +3,15 @@
 Toutes les modifications notables de PokeLedger Admin sont consignées ici.
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le projet suit le [versionnement sémantique](https://semver.org/lang/fr/).
 
+## [Non publié]
+
+### Modifié
+- Documentation OpenAPI régénérée depuis les versions en production : Auth v0.3.1 et Core v0.3.4 (elle datait de v0.2.0-preview). Nouvelles routes : `DELETE /auth/account` (corps `password`, session Bearer), `GET`/`PATCH /profiles/me/preferences`, `POST /trade-proposals/{id}/complete` ; références de lignes mises à jour.
+- `develop` reçoit les releases 0.3.0 à 0.3.2 de `main` (version `0.3.2`, CHANGELOG), jamais reportées.
+
+### Ajouté
+- Bilan d'une synchronisation terminée : couverture des prix avant et après (`priceCoverage` de catalog-sync v0.3.2+) et nombre de diagnostics par type (`missing_price_match`, `price_source_error`, `price_source_paused`, `provider_total_exceeded`), au-dessus du JSON brut. Une couverture absente ou incohérente n'est pas affichée ; un code inconnu garde son nom.
+
 ## [0.3.2] - 2026-11-26
 
 ### Corrigé
