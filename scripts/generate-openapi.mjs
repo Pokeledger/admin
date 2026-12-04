@@ -17,6 +17,8 @@ const bodies = {
   '/auth/forgot-password': object({ email: { type: 'string', format: 'email' } }),
   '/auth/reset-password': object({ email: { type: 'string', format: 'email' }, code: string, password: { type: 'string', format: 'password' } }),
   '/admin/catalog/sync': object({ mode: { type: 'string', enum: ['full', 'incremental'] } }),
+  // Auth v0.3.1, RM-ACC-11 : seul le mot de passe actuel est envoyé.
+  '/auth/account': object({ password: { type: 'string', format: 'password' } }),
 };
 for (const [service, root] of Object.entries(roots)) {
   const paths = {};
@@ -50,7 +52,7 @@ for (const [service, root] of Object.entries(roots)) {
           summary: `${route.name.toUpperCase()} ${path}`,
           description: `Route extraite de ${sourceRef}. ${path.startsWith('/admin/') ? 'Rôle admin obligatoire, vérifié en base par Core. ' : ''}Les schémas non annotés restent volontairement ouverts : consulter le contrôleur et les contrats du service pour leurs validations détaillées.`,
           'x-source': sourceRef,
-          security: guarded || (service === 'auth' && ['/auth/logout', '/auth/refresh'].includes(path)) ? [{ session: [] }] : [],
+          security: guarded || (service === 'auth' && ['/auth/logout', '/auth/refresh', '/auth/account'].includes(path)) ? [{ session: [] }] : [],
           parameters,
           responses: { default: { description: 'Réponse du service. Voir le contrat et le contrôleur référencés pour les codes et le corps détaillés.' } },
         };

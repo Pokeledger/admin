@@ -1,5 +1,5 @@
 import { getCsrfToken } from './csrf.ts';
-import { committedProgress, elapsedTime } from './progress.ts';
+import { committedProgress, coverageText, elapsedTime, syncSummary } from './progress.ts';
 import { createExplorer } from './explorer.ts';
 declare global { interface Window { SwaggerUIBundle?: (options: Record<string, unknown>) => unknown } }
 export {};
@@ -92,7 +92,16 @@ function updateRun(run: Record<string, unknown>) {
     const description = document.createElement('p');
     description.textContent = live ? 'Le bilan détaillé sera disponible à la fin. Les compteurs affichent uniquement les extensions entièrement validées.' : label;
     details.append(description);
-    if (!live) { const pre = document.createElement('pre'); pre.textContent = JSON.stringify(run.counters ?? {}, null, 2); details.append(pre); }
+    if (!live) {
+      const summary = syncSummary(run.counters);
+      if (summary.coverage) { const coverage = document.createElement('p'); coverage.textContent = coverageText(summary.coverage); details.append(coverage); }
+      if (summary.diagnostics.length) {
+        const list = document.createElement('ul');
+        for (const item of summary.diagnostics) { const line = document.createElement('li'); line.textContent = `${item.label} : ${item.count.toLocaleString('fr-CA')}`; list.append(line); }
+        details.append(list);
+      }
+      const pre = document.createElement('pre'); pre.textContent = JSON.stringify(run.counters ?? {}, null, 2); details.append(pre);
+    }
     if (run.error) { const error = document.createElement('pre'); error.className = 'notice error'; error.textContent = JSON.stringify(run.error, null, 2); details.append(error); }
   }
   explorer?.update(run.checkpoint);
