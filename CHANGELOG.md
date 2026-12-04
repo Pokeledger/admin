@@ -3,6 +3,18 @@
 Toutes les modifications notables de PokeLedger Admin sont consignées ici.
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le projet suit le [versionnement sémantique](https://semver.org/lang/fr/).
 
+## [1.0.0] - 2026-12-04
+
+Première version stable du portail interne, alignée sur la production (Auth v0.3.1, Core v0.3.4, catalog-sync v0.3.3).
+
+### Modifié
+- Documentation OpenAPI régénérée depuis les versions en production : Auth v0.3.1 et Core v0.3.4 (elle datait de v0.2.0-preview). Nouvelles routes : `DELETE /auth/account` (corps `password`, session Bearer), `GET`/`PATCH /profiles/me/preferences`, `POST /trade-proposals/{id}/complete` ; références de lignes mises à jour.
+- `develop` reçoit les releases 0.3.0 à 0.3.2 de `main` (version `0.3.2`, CHANGELOG), jamais reportées.
+
+### Ajouté
+- APK Android de production sur la page Synchronisation, réservé aux administrateurs : téléversement (`POST /api/apk`, CSRF et Origin, 200 Mo au plus, archive ZIP exigée, version `x.y.z`, remplace l'APK précédent) et téléchargement public, sans connexion (`/apk/download`, bouton sur la page de connexion), avec version, taille et SHA-256. Stocké dans le volume Docker `/data/apk` (`APK_DIR`), gardé quand le conteneur est recréé ; aucun changement d'infra requis. Bouton désactivé et message clair sans APK.
+- Bilan d'une synchronisation terminée : couverture des prix avant et après (`priceCoverage` de catalog-sync v0.3.2+) et nombre de diagnostics par type (`missing_price_match`, `price_source_error`, `price_source_paused`, `provider_total_exceeded`), au-dessus du JSON brut. Une couverture absente ou incohérente n'est pas affichée ; un code inconnu garde son nom.
+
 ## [0.3.2] - 2026-11-26
 
 ### Corrigé

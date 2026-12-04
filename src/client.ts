@@ -1,5 +1,5 @@
 import { getCsrfToken } from './csrf.ts';
-import { committedProgress, elapsedTime } from './progress.ts';
+import { committedProgress, coverageText, elapsedTime, syncSummary } from './progress.ts';
 import { createExplorer } from './explorer.ts';
 declare global { interface Window { SwaggerUIBundle?: (options: Record<string, unknown>) => unknown } }
 export {};
@@ -92,7 +92,16 @@ function updateRun(run: Record<string, unknown>) {
     const description = document.createElement('p');
     description.textContent = live ? 'Le bilan détaillé sera disponible à la fin. Les compteurs affichent uniquement les extensions entièrement validées.' : label;
     details.append(description);
-    if (!live) { const pre = document.createElement('pre'); pre.textContent = JSON.stringify(run.counters ?? {}, null, 2); details.append(pre); }
+    if (!live) {
+      const summary = syncSummary(run.counters);
+      if (summary.coverage) { const coverage = document.createElement('p'); coverage.textContent = coverageText(summary.coverage); details.append(coverage); }
+      if (summary.diagnostics.length) {
+        const list = document.createElement('ul');
+        for (const item of summary.diagnostics) { const line = document.createElement('li'); line.textContent = `${item.label} : ${item.count.toLocaleString('fr-CA')}`; list.append(line); }
+        details.append(list);
+      }
+      const pre = document.createElement('pre'); pre.textContent = JSON.stringify(run.counters ?? {}, null, 2); details.append(pre);
+    }
     if (run.error) { const error = document.createElement('pre'); error.className = 'notice error'; error.textContent = JSON.stringify(run.error, null, 2); details.append(error); }
   }
   explorer?.update(run.checkpoint);
@@ -174,6 +183,38 @@ window.addEventListener('pagehide', () => {
   disposed = true; generation++; if (timer) clearTimeout(timer); if (clockTimer) clearInterval(clockTimer); clearInterval(sessionTimer); requestController?.abort(); explorer?.dispose();
 });
 window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
+const apkDialog = document.querySelector<HTMLDialogElement>('#apk-dialog');
+const apkForm = document.querySelector<HTMLFormElement>('#apk-form');
+document.querySelector('#open-apk')?.addEventListener('click', () => apkDialog?.showModal());
+const apkFile = document.querySelector<HTMLInputElement>('#apk-file');
+const apkVersion = document.querySelector<HTMLInputElement>('#apk-version');
+apkFile?.addEventListener('change', () => {
+  const guessed = /(\d{1,4}\.\d{1,4}\.\d{1,4})/.exec(apkFile.files?.[0]?.name ?? '')?.[1];
+  if (guessed && apkVersion && !apkVersion.value) apkVersion.value = guessed;
+});
+apkForm?.addEventListener('submit', async event => {
+  event.preventDefault();
+  const file = apkFile?.files?.[0];
+  const version = apkVersion?.value.trim() ?? '';
+  const message = document.querySelector<HTMLElement>('#apk-message')!;
+  const button = document.querySelector<HTMLButtonElement>('#send-apk')!;
+  if (!file) return;
+  button.disabled = true; button.textContent = 'Téléversement…'; message.hidden = true;
+  try {
+    const csrf = await getCsrfToken();
+    const response = await fetch('/api/apk', {
+      method: 'POST', credentials: 'same-origin', redirect: 'error', cache: 'no-store', body: file,
+      headers: { 'Content-Type': 'application/vnd.android.package-archive', Accept: 'application/json', 'X-CSRF-Token': csrf, 'X-Apk-Version': version },
+      signal: AbortSignal.timeout(15 * 60_000),
+    });
+    if (response.status === 401) { location.assign('/login'); return; }
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(typeof result.message === 'string' ? result.message : `Erreur HTTP ${response.status}`);
+    location.reload();
+  } catch (error) {
+    message.textContent = error instanceof Error ? error.message : 'Le téléversement a échoué.'; message.hidden = false;
+  } finally { button.disabled = false; button.textContent = 'Téléverser'; }
+});
 const logoutForm = document.querySelector<HTMLFormElement>('form[action="/logout"]');
 logoutForm?.addEventListener('submit', async event => {
   event.preventDefault(); const button = logoutForm.querySelector<HTMLButtonElement>('button')!; button.disabled = true;

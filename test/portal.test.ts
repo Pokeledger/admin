@@ -5,9 +5,13 @@ import { createApp } from '../src/server.ts';
 import { createSessionCodec } from '../src/security.ts';
 import { UpstreamError } from '../src/upstream.ts';
 import type { ApiClient } from '../src/upstream.ts';
+import { mkdtemp, mkdir, readdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createHash } from 'node:crypto';
 
 const origin = 'http://localhost:3002';
-async function fixture() {
+async function fixture(apkDir?: string) {
   const key = randomBytes(32).toString('hex');
   const state = { role: 'admin', revoked: false, outage: false, logoutFailure: false, syncError: 0, calls: 0, logouts: [] as string[] };
   const token = 'test-token-only-not-a-real-credential';
@@ -20,7 +24,7 @@ async function fixture() {
     startSync: async () => { if (state.syncError) throw new UpstreamError(state.syncError); return { runId: 'run-123' }; },
     getSync: async (_token, id) => { if (id !== 'run-123') throw new UpstreamError(404); return { id, mode: 'incremental', status: 'completed', counters: { cards: 23 }, error: null }; },
   };
-  const app = await createApp({ origin, key, secure: false, api });
+  const app = await createApp({ origin, key, secure: false, api, apkDir });
   async function authenticate() {
     const login = await app.inject('/login');
     const cookie = login.cookies[0].value;
@@ -30,7 +34,7 @@ async function fixture() {
   }
   return { app, state, key, token, authenticate };
 }
-for (const path of ['/', '/docs/auth', '/docs/core', '/openapi/auth.json', '/openapi/core.json', '/assets/client.js', '/assets/swagger-ui.css', '/assets/swagger-ui-bundle.js', '/api/sync/run-123']) {
+for (const path of ['/', '/docs/auth', '/docs/core', '/openapi/auth.json', '/openapi/core.json', '/assets/client.js', '/assets/swagger-ui.css', '/assets/swagger-ui-bundle.js', '/api/sync/run-123', '/api/apk']) {
   test(`RM-ACC-15: anonymous request cannot access ${path}`, async t => {
     const { app } = await fixture(); t.after(() => app.close());
     const res = await app.inject(path);
@@ -172,4 +176,100 @@ test('catalogue exposes fixed Core reads with validated filters and pagination',
   for (const query of ['', '?setId=..', '?setId=base1&page=0', '?setId=base1&pageSize=101', '?setId=base1&token=secret', '?setId=base1&page=1&page=2', '?setId=base1&name=']) {
     assert.equal((await f.app.inject({ url: '/api/catalog/cards' + query, cookies })).statusCode, 400, query);
   }
+});
+
+test('without an APK on the server, the button is disabled and download says so', async t => {
+  const f = await fixture(); t.after(() => f.app.close()); const auth = await f.authenticate();
+  const page = await f.app.inject({ url: '/', cookies: { pl_admin: auth.cookie } });
+  assert.match(page.body, /<button class="secondary" disabled>.*APK Android/); assert.match(page.body, /Aucun APK : dossier des APK non configuré/);
+  const download = await f.app.inject({ url: '/apk/download', cookies: { pl_admin: auth.cookie } });
+  assert.equal(download.statusCode, 404); assert.match(download.body, /Aucun APK/);
+  assert.equal((await f.app.inject({ url: '/api/apk', cookies: { pl_admin: auth.cookie } })).statusCode, 404);
+});
+test('admin downloads the newest production APK with its size and SHA-256', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'pl-apk-')); t.after(() => rm(dir, { recursive: true, force: true }));
+  const bytes = Buffer.from('fake apk for tests only');
+  await writeFile(join(dir, 'pokeledger-1.0.0.apk'), 'older');
+  await writeFile(join(dir, 'pokeledger-1.10.0.apk'), bytes);
+  await writeFile(join(dir, 'pokeledger-1.2.0.apk'), 'not the newest');
+  await writeFile(join(dir, 'other.apk'), 'ignored'); await writeFile(join(dir, 'pokeledger-9.9.9.apk.part'), 'ignored');
+  await mkdir(join(dir, 'pokeledger-99.0.0.apk')); await writeFile(join(dir, 'pokeledger-50.0.0.apk'), '');
+  const f = await fixture(dir); t.after(() => f.app.close()); const auth = await f.authenticate();
+  const digest = createHash('sha256').update(bytes).digest('hex');
+  const page = await f.app.inject({ url: '/', cookies: { pl_admin: auth.cookie } });
+  assert.match(page.body, /href="\/apk\/download" download="pokeledger-1\.10\.0\.apk"/); assert.match(page.body, /Télécharger l’APK 1\.10\.0/);
+  assert.ok(page.body.includes(`SHA-256 ${digest}`));
+  const info = await f.app.inject({ url: '/api/apk', cookies: { pl_admin: auth.cookie } });
+  const body = info.json() as Record<string, unknown>;
+  assert.deepEqual({ ...body, modifiedAt: typeof body.modifiedAt }, { fileName: 'pokeledger-1.10.0.apk', version: '1.10.0', size: bytes.length, sha256: digest, modifiedAt: 'string' });
+  assert.ok(!info.body.includes(dir));
+  const download = await f.app.inject({ url: '/apk/download', cookies: { pl_admin: auth.cookie } });
+  assert.equal(download.statusCode, 200); assert.deepEqual(download.rawPayload, bytes);
+  assert.equal(download.headers['content-type'], 'application/vnd.android.package-archive');
+  assert.equal(download.headers['content-disposition'], 'attachment; filename="pokeledger-1.10.0.apk"');
+  assert.equal(download.headers['x-checksum-sha256'], digest); assert.equal(download.headers['cache-control'], 'no-store');
+  assert.equal((await f.app.inject({ url: '/apk/download?file=../../etc/passwd', cookies: { pl_admin: auth.cookie } })).statusCode, 400);
+});
+test('anyone downloads the APK from the login page, without signing in or getting a cookie', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'pl-apk-')); t.after(() => rm(dir, { recursive: true, force: true }));
+  const bytes = Buffer.from('public apk bytes for tests only');
+  await writeFile(join(dir, 'pokeledger-1.1.0.apk'), bytes);
+  const f = await fixture(dir); t.after(() => f.app.close());
+  const page = await f.app.inject('/login');
+  assert.match(page.body, /class="login-apk"><a class="secondary" href="\/apk\/download" download="pokeledger-1\.1\.0\.apk"/);
+  assert.match(page.body, /Télécharger l’application Android 1\.1\.0/);
+  const download = await f.app.inject('/apk/download');
+  assert.equal(download.statusCode, 200); assert.deepEqual(download.rawPayload, bytes);
+  assert.equal(download.headers['set-cookie'], undefined); assert.equal(f.state.calls, 0);
+  // Le téléversement et les informations de l'APK restent réservés.
+  assert.equal((await f.app.inject('/api/apk')).statusCode, 401);
+  assert.equal((await f.app.inject({ method: 'POST', url: '/api/apk', payload: bytes, headers: { origin, 'content-type': 'application/vnd.android.package-archive', 'x-apk-version': '9.9.9' } })).statusCode, 401);
+});
+test('without an APK the login page shows no download button', async t => {
+  const f = await fixture(); t.after(() => f.app.close());
+  const page = await f.app.inject('/login');
+  assert.doesNotMatch(page.body, /login-apk/); assert.equal((await f.app.inject('/apk/download')).statusCode, 404);
+});
+
+const apkBytes = Buffer.concat([Buffer.from([0x50, 0x4b, 0x03, 0x04]), Buffer.from('fake apk body for tests only')]);
+const upload = (f: Awaited<ReturnType<typeof fixture>>, cookie: string, csrf: string, body: Buffer, version = '1.1.0', extra: Record<string, string> = {}) =>
+  f.app.inject({ method: 'POST', url: '/api/apk', cookies: { pl_admin: cookie }, payload: body,
+    headers: { origin, 'content-type': 'application/vnd.android.package-archive', 'x-csrf-token': csrf, 'x-apk-version': version, ...extra } });
+test('admin uploads the signed APK, which replaces the previous one and is then served', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'pl-apk-')); t.after(() => rm(dir, { recursive: true, force: true }));
+  await writeFile(join(dir, 'pokeledger-1.0.0.apk'), 'old');
+  const f = await fixture(dir); t.after(() => f.app.close()); const auth = await f.authenticate();
+  const page = await f.app.inject({ url: '/', cookies: { pl_admin: auth.cookie } });
+  assert.match(page.body, /id="open-apk"/); assert.match(page.body, /id="apk-form"/);
+  const res = await upload(f, auth.cookie, auth.csrf, apkBytes);
+  assert.equal(res.statusCode, 201, res.body);
+  assert.equal(res.json().fileName, 'pokeledger-1.1.0.apk'); assert.equal(res.json().sha256, createHash('sha256').update(apkBytes).digest('hex'));
+  assert.deepEqual((await readdir(dir)).sort(), ['pokeledger-1.1.0.apk']);
+  const download = await f.app.inject({ url: '/apk/download', cookies: { pl_admin: auth.cookie } });
+  assert.deepEqual(download.rawPayload, apkBytes);
+});
+test('APK upload refuses a bad version, a non-APK file, a missing CSRF and a foreign origin', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'pl-apk-')); t.after(() => rm(dir, { recursive: true, force: true }));
+  await writeFile(join(dir, 'pokeledger-1.0.0.apk'), 'kept');
+  const f = await fixture(dir); t.after(() => f.app.close()); const auth = await f.authenticate();
+  assert.equal((await upload(f, auth.cookie, auth.csrf, apkBytes, '1.1')).statusCode, 400);
+  assert.equal((await upload(f, auth.cookie, auth.csrf, apkBytes, '../1.1.0')).statusCode, 400);
+  const notApk = await upload(f, auth.cookie, auth.csrf, Buffer.from('%PDF-1.7 not an apk'));
+  assert.equal(notApk.statusCode, 400); assert.match(notApk.json().message, /pas un APK/);
+  assert.equal((await upload(f, auth.cookie, 'wrong', apkBytes)).statusCode, 403);
+  assert.equal((await upload(f, auth.cookie, auth.csrf, apkBytes, '1.1.0', { origin: 'https://evil.example' })).statusCode, 403);
+  assert.equal((await upload(f, auth.cookie, auth.csrf, apkBytes, '1.1.0', { 'content-type': 'application/octet-stream' })).statusCode, 415);
+  assert.deepEqual(await readdir(dir), ['pokeledger-1.0.0.apk']);
+});
+test('APK upload is refused anonymously, after revocation and without a configured folder', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'pl-apk-')); t.after(() => rm(dir, { recursive: true, force: true }));
+  const f = await fixture(dir); t.after(() => f.app.close());
+  const anonymous = await f.app.inject({ method: 'POST', url: '/api/apk', payload: apkBytes, headers: { origin, 'content-type': 'application/vnd.android.package-archive', 'x-apk-version': '1.1.0' } });
+  assert.equal(anonymous.statusCode, 401);
+  const auth = await f.authenticate(); f.state.revoked = true;
+  assert.equal((await upload(f, auth.cookie, auth.csrf, apkBytes)).statusCode, 401);
+  assert.deepEqual(await readdir(dir), []);
+  const g = await fixture(); t.after(() => g.app.close()); const other = await g.authenticate();
+  assert.equal((await upload(g, other.cookie, other.csrf, apkBytes)).statusCode, 503);
+  assert.doesNotMatch((await g.app.inject({ url: '/', cookies: { pl_admin: other.cookie } })).body, /id="open-apk"/);
 });
