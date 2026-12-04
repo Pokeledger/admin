@@ -29,7 +29,8 @@ localement, sans CDN ni validateur externe.
     200 Mo au plus, archive ZIP exigée (un APK en est une), écrit d’abord dans un fichier temporaire puis
     renommé `pokeledger-<x.y.z>.apk` ; les autres APK du dossier sont retirés. La signature Android n’est pas
     vérifiable par le portail : n’y déposer que l’APK release signé.
-  - **Télécharger** : `/apk/download`, le plus récent `pokeledger-<x.y.z>.apk` du dossier `APK_DIR`, avec sa
+  - **Télécharger** (public, bouton sur la page de connexion et sur la page Synchronisation) : `/apk/download`,
+    sans connexion ni cookie, le plus récent `pokeledger-<x.y.z>.apk` du dossier `APK_DIR`, avec sa
     taille et son SHA-256 (`/api/apk`, en-tête `X-Checksum-SHA256`). Aucun chemin n’est lu depuis la requête ;
     sans APK, le bouton est désactivé et le dit. L’APK n’est jamais versionné.
   - Stockage : l’image Docker déclare `VOLUME /data/apk` (`APK_DIR=/data/apk`). Le volume est gardé quand le

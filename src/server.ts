@@ -58,7 +58,8 @@ export async function createApp(config: PortalConfig) {
     if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method) && request.headers.origin !== origin) {
       return reply.code(403).send({ message: 'Origine de la demande refusée.' });
     }
-    if (['/login', '/login.js', '/csrf', '/style.css', '/health/live'].includes(path)) return;
+    // L'APK Android de production se télécharge sans connexion (bouton de la page de connexion) ; le téléverser reste réservé aux administrateurs.
+    if (['/login', '/login.js', '/csrf', '/style.css', '/health/live', '/apk/download'].includes(path)) return;
     if (!session?.token) {
       clear(reply);
       return path.startsWith('/api/') || path.startsWith('/openapi/') || path.startsWith('/assets/')
@@ -110,17 +111,18 @@ export async function createApp(config: PortalConfig) {
     // ne doit pas invalider le formulaire déjà affiché.
     const session: PortalSession = existing && !existing.token ? existing : { csrf: newCsrf(), expiresAt: Date.now() + 15 * 60_000 };
     setCookie(reply, session);
-    return reply.type('text/html').send(login(session.csrf));
+    return reply.type('text/html').send(login(session.csrf, '', await latestApk(config.apkDir)));
   });
   app.post<{ Body: { identifier?: string; password?: string } }>('/login', {
     config: { rateLimit: { max: 8, timeWindow: '1 minute' } },
   }, async (request, reply) => {
     const { identifier, password } = request.body ?? {};
+    const apk = await latestApk(config.apkDir);
     const csrf = sessionFor(request).csrf;
     const json = request.headers.accept?.includes('application/json');
     const refuse = (status: number, message: string) => json
       ? reply.code(status).send({ message })
-      : reply.code(status).type('text/html').send(login(csrf, message));
+      : reply.code(status).type('text/html').send(login(csrf, message, apk));
     if (typeof identifier !== 'string' || !identifier.trim() || identifier.length > 320 || typeof password !== 'string' || !password || password.length > 1024) return refuse(400, 'Renseignez votre identifiant et votre mot de passe.');
     let result: Awaited<ReturnType<ApiClient['login']>>;
     try { result = await config.api.login(identifier, password); }
@@ -166,7 +168,7 @@ export async function createApp(config: PortalConfig) {
       throw error;
     }
   });
-  // APK de production, réservé aux administrateurs comme toute route non publique (hook onRequest).
+  // Informations de l'APK pour le portail (administrateurs) ; le téléchargement lui-même est public.
   app.get('/api/apk', async (_request, reply) => {
     const apk = await latestApk(config.apkDir);
     if (!apk) return reply.code(404).send({ message: 'Aucun APK de production n’est déposé sur le serveur.' });
