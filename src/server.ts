@@ -11,8 +11,11 @@ import type { PortalSession } from './security.ts';
 import type { ApiClient } from './upstream.ts';
 import { UpstreamError } from './upstream.ts';
 import { login, dashboard, docs } from './views.ts';
+import { ApkError, latestApk, MAX_APK_BYTES, saveApk } from './apk.ts';
+import type { Readable } from 'node:stream';
+import { createReadStream } from 'node:fs';
 
-export interface PortalConfig { key: string; origin: string; secure: boolean; api: ApiClient }
+export interface PortalConfig { key: string; origin: string; secure: boolean; api: ApiClient; apkDir?: string }
 const root = fileURLToPath(new URL('../', import.meta.url));
 const swaggerRoot = dirname(createRequire(import.meta.url).resolve('swagger-ui-dist/package.json'));
 const fontRoot = dirname(createRequire(import.meta.url).resolve('@fontsource/manrope/package.json'));
@@ -55,7 +58,8 @@ export async function createApp(config: PortalConfig) {
     if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method) && request.headers.origin !== origin) {
       return reply.code(403).send({ message: 'Origine de la demande refusée.' });
     }
-    if (['/login', '/login.js', '/csrf', '/style.css', '/health/live'].includes(path)) return;
+    // L'APK Android de production se télécharge sans connexion (bouton de la page de connexion) ; le téléverser reste réservé aux administrateurs.
+    if (['/login', '/login.js', '/csrf', '/style.css', '/health/live', '/apk/download'].includes(path)) return;
     if (!session?.token) {
       clear(reply);
       return path.startsWith('/api/') || path.startsWith('/openapi/') || path.startsWith('/assets/')
@@ -107,17 +111,18 @@ export async function createApp(config: PortalConfig) {
     // ne doit pas invalider le formulaire déjà affiché.
     const session: PortalSession = existing && !existing.token ? existing : { csrf: newCsrf(), expiresAt: Date.now() + 15 * 60_000 };
     setCookie(reply, session);
-    return reply.type('text/html').send(login(session.csrf));
+    return reply.type('text/html').send(login(session.csrf, '', await latestApk(config.apkDir)));
   });
   app.post<{ Body: { identifier?: string; password?: string } }>('/login', {
     config: { rateLimit: { max: 8, timeWindow: '1 minute' } },
   }, async (request, reply) => {
     const { identifier, password } = request.body ?? {};
+    const apk = await latestApk(config.apkDir);
     const csrf = sessionFor(request).csrf;
     const json = request.headers.accept?.includes('application/json');
     const refuse = (status: number, message: string) => json
       ? reply.code(status).send({ message })
-      : reply.code(status).type('text/html').send(login(csrf, message));
+      : reply.code(status).type('text/html').send(login(csrf, message, apk));
     if (typeof identifier !== 'string' || !identifier.trim() || identifier.length > 320 || typeof password !== 'string' || !password || password.length > 1024) return refuse(400, 'Renseignez votre identifiant et votre mot de passe.');
     let result: Awaited<ReturnType<ApiClient['login']>>;
     try { result = await config.api.login(identifier, password); }
@@ -146,7 +151,38 @@ export async function createApp(config: PortalConfig) {
     clear(reply);
     return request.headers.accept?.includes('application/json') ? reply.send({ redirect: '/login' }) : reply.redirect('/login', 303);
   });
-  app.get('/', async (request, reply) => { const s = sessionFor(request); return reply.type('text/html').send(dashboard(s.csrf, s.username!)); });
+  app.get('/', async (request, reply) => { const s = sessionFor(request); return reply.type('text/html').send(dashboard(s.csrf, s.username!, await latestApk(config.apkDir), Boolean(config.apkDir))); });
+  // Corps brut, lu en flux : l'APK n'est jamais chargé entier en mémoire.
+  app.addContentTypeParser('application/vnd.android.package-archive', (_request, payload, done) => done(null, payload));
+  // Téléversement réservé aux administrateurs (onRequest), avec Origin et CSRF (preHandler) comme toute écriture.
+  app.post('/api/apk', { bodyLimit: MAX_APK_BYTES }, async (request, reply) => {
+    if (!config.apkDir) return reply.code(503).send({ message: 'Le dossier des APK n’est pas configuré sur ce serveur (APK_DIR).' });
+    const declared = Number(request.headers['content-length']);
+    if (!Number.isSafeInteger(declared) || declared <= 0) return reply.code(411).send({ message: 'La taille du fichier est requise.' });
+    if (declared > MAX_APK_BYTES) return reply.code(413).send({ message: `L’APK dépasse ${MAX_APK_BYTES / 1_048_576} Mo.` });
+    const version = request.headers['x-apk-version'];
+    try {
+      return reply.code(201).send(await saveApk(config.apkDir, typeof version === 'string' ? version : '', request.body as Readable));
+    } catch (error) {
+      if (error instanceof ApkError) return reply.code(error.status).send({ message: error.message });
+      throw error;
+    }
+  });
+  // Informations de l'APK pour le portail (administrateurs) ; le téléchargement lui-même est public.
+  app.get('/api/apk', async (_request, reply) => {
+    const apk = await latestApk(config.apkDir);
+    if (!apk) return reply.code(404).send({ message: 'Aucun APK de production n’est déposé sur le serveur.' });
+    const { path: _path, ...info } = apk;
+    return info;
+  });
+  app.get('/apk/download', async (_request, reply) => {
+    const apk = await latestApk(config.apkDir);
+    if (!apk) return reply.code(404).type('text/plain; charset=utf-8').send('Aucun APK de production n’est déposé sur le serveur.');
+    return reply.headers({
+      'Content-Type': 'application/vnd.android.package-archive', 'Content-Length': String(apk.size),
+      'Content-Disposition': `attachment; filename="${apk.fileName}"`, 'X-Checksum-SHA256': apk.sha256,
+    }).send(createReadStream(apk.path));
+  });
   app.get('/api/session', async (request) => ({ username: sessionFor(request).username }));
   for (const service of ['auth', 'core'] as const) {
     app.get(`/docs/${service}`, async (request, reply) => { const s = sessionFor(request); return reply.type('text/html').send(docs(service, s.csrf, s.username!)); });
